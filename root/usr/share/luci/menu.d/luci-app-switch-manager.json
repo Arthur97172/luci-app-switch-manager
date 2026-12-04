@@ -3,6 +3,17 @@
 		"title": "Switch Manager",
 		"order": 60,
 		"action": {
+			"type": "firstchild"
+		},
+		"depends": {
+			"acl": [ "luci-app-switch-manager" ]
+		}
+	},
+
+	"admin/network/switch-manager/overview": {
+		"title": "Overview",
+		"order": 10,
+		"action": {
 			"type": "view",
 			"path": "switch-manager/overview"
 		},
@@ -11,9 +22,9 @@
 		}
 	},
 
-	"admin/network/switch-manager-ports": {
+	"admin/network/switch-manager/ports": {
 		"title": "Port Management",
-		"order": 61,
+		"order": 20,
 		"action": {
 			"type": "view",
 			"path": "switch-manager/ports"
@@ -23,9 +34,9 @@
 		}
 	},
 
-	"admin/network/switch-manager-bridges": {
+	"admin/network/switch-manager/bridges": {
 		"title": "Bridge Management",
-		"order": 62,
+		"order": 30,
 		"action": {
 			"type": "view",
 			"path": "switch-manager/bridges"
@@ -35,9 +46,9 @@
 		}
 	},
 
-	"admin/network/switch-manager-vlans": {
+	"admin/network/switch-manager/vlans": {
 		"title": "VLAN Management",
-		"order": 63,
+		"order": 40,
 		"action": {
 			"type": "view",
 			"path": "switch-manager/vlans"
@@ -47,9 +58,9 @@
 		}
 	},
 
-	"admin/network/switch-manager-statistics": {
+	"admin/network/switch-manager/statistics": {
 		"title": "Traffic Statistics",
-		"order": 64,
+		"order": 50,
 		"action": {
 			"type": "view",
 			"path": "switch-manager/statistics"
@@ -59,9 +70,9 @@
 		}
 	},
 
-	"admin/network/switch-manager-isolation": {
+	"admin/network/switch-manager/isolation": {
 		"title": "Port Isolation",
-		"order": 65,
+		"order": 60,
 		"action": {
 			"type": "view",
 			"path": "switch-manager/isolation"

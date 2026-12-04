@@ -4,7 +4,7 @@
 #
 msgid ""
 msgstr ""
-"Project-Id-Version: luci-app-switch-manager 0.8.0\n"
+"Project-Id-Version: luci-app-switch-manager 0.8.1\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-12-04 00:00+0000\n"
 "PO-Revision-Date: 2026-12-04 00:00+0000\n"
@@ -18,6 +18,9 @@ msgstr ""
 
 msgid "Switch Manager"
 msgstr "Switch Manager"
+
+msgid "Overview"
+msgstr "Overview"
 
 msgid "Grant access to Switch Manager status and configuration"
 msgstr "Grant access to Switch Manager status and configuration"

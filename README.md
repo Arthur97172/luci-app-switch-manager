@@ -4,9 +4,9 @@
 
 面向 OpenWrt 的 Linux DSA 交换机管理界面，采用 LuCI JavaScript 前端与 ucode 后端，直接构建在 OpenWrt 原生的 DSA、Linux 网桥、netifd、UCI 和 ubus/rpcd 之上，不引入独立的网络配置体系。
 
-页面位于 **网络 → 交换机管理**（概览，`admin/network/switch-manager`）、**网络 → 端口管理**（`admin/network/switch-manager-ports`）、**网络 → 网桥管理**（`admin/network/switch-manager-bridges`）、**网络 → VLAN 管理**（`admin/network/switch-manager-vlans`）、**网络 → 流量统计**（`admin/network/switch-manager-statistics`）与 **网络 → 端口隔离**（`admin/network/switch-manager-isolation`）。
+六个页面位于 **网络 → 交换机管理**，以标签页形式呈现：概览（`admin/network/switch-manager/overview`）、端口管理（`admin/network/switch-manager/ports`）、网桥管理（`admin/network/switch-manager/bridges`）、VLAN 管理（`admin/network/switch-manager/vlans`）、流量统计（`admin/network/switch-manager/statistics`）与端口隔离（`admin/network/switch-manager/isolation`）。父级菜单 `admin/network/switch-manager` 打开时进入概览。
 
-> **当前状态：** 0.8.0 提供设备发现、概览、端口管理、网桥管理、VLAN 管理、流量统计与端口隔离。VLAN 页面以矩阵方式编辑端口成员，支持带标签、不带标签（PVID）和不参与；流量统计页面每 2 秒读取内核 64 位计数，计算 RX/TX 速率并绘制趋势；端口隔离页面切换 Linux 网桥端口隔离，并明确说明不声称提供硬件卸载；网桥表单支持 STP 与 IGMP 监听。所有配置变更先校验、备份，再通过服务端计时器等待确认，超时自动回滚。已在 OpenWrt 25.12 上完成安装、RPC、页面与移动端浏览器流程验证（使用 `dummy0` 测试网桥）；在 Bootstrap 与 Argon 3.2.0 的浅色/深色外观、英文/简体中文以及 320–1440 像素宽度下逐页验证，对话框在窄屏为底部抽屉、宽屏为居中，并适配安全区域；已用 Release 产物在 25.12 上完成安装、0.7.0 → 0.8.0-r2 升级验证，并在此前版本上完成卸载验证。另在 OpenWrt 24.10.8 的 x86_64 rootfs 运行时环境中验证了页面加载、RPC、英文/中文界面与浅色/深色外观，并据此处发现的 24.10 ucode 语法差异修正了后端导出函数。真实 DSA 交换机上的端口与 VLAN 行为，以及真实 24.10 设备上的安装，仍需设备验证。
+> **当前状态：** 0.8.1 提供设备发现、概览、端口管理、网桥管理、VLAN 管理、流量统计与端口隔离，六个页面统一为 **网络 → 交换机管理** 下的标签页。VLAN 页面以矩阵方式编辑端口成员，支持带标签、不带标签（PVID）和不参与；流量统计页面每 2 秒读取内核 64 位计数，计算 RX/TX 速率并绘制趋势；端口隔离页面切换 Linux 网桥端口隔离，并明确说明不声称提供硬件卸载；网桥表单支持 STP 与 IGMP 监听。所有配置变更先校验、备份，再通过服务端计时器等待确认，超时自动回滚。已在 OpenWrt 25.12 上完成安装、RPC、页面与移动端浏览器流程验证（使用 `dummy0` 测试网桥）；在 Bootstrap 与 Argon 3.2.0 的浅色/深色外观、英文/简体中文以及 320–1440 像素宽度下逐页验证，对话框在窄屏为底部抽屉、宽屏为居中，并适配安全区域；已用 Release 产物在 25.12 上完成安装、0.7.0 → 0.8.0-r2 升级验证，并在此前版本上完成卸载验证。另在 OpenWrt 24.10.8 的 x86_64 rootfs 运行时环境中验证了页面加载、RPC、英文/中文界面与浅色/深色外观，并据此处发现的 24.10 ucode 语法差异修正了后端导出函数。0.8.1 修复了六个页面各自出现在“网络”菜单中的问题，现以一个菜单项加标签页呈现，并已在 25.12 真机与 24.10.8 运行时环境中验证。真实 DSA 交换机上的端口与 VLAN 行为，以及真实 24.10 设备上的安装，仍需设备验证。
 
 ## 安装
 
