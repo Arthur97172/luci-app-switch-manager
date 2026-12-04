@@ -4,9 +4,9 @@
 
 面向 OpenWrt 的 Linux DSA 交换机管理界面，采用 LuCI JavaScript 前端与 ucode 后端，直接构建在 OpenWrt 原生的 DSA、Linux 网桥、netifd、UCI 和 ubus/rpcd 之上，不引入独立的网络配置体系。
 
-页面位于 **网络 → 交换机管理**（`admin/network/switch-manager`）。
+页面位于 **网络 → 交换机管理**（概览，`admin/network/switch-manager`）与 **网络 → 端口管理**（`admin/network/switch-manager-ports`）。
 
-> **当前状态：** 0.1.0 为第一阶段版本，只提供只读的设备发现与概览，不会修改任何网络配置。端口、网桥、VLAN 的编辑与回滚保护将在后续阶段加入。第一阶段已在 OpenWrt 25.12 上完成安装与 RPC 验证；真实 DSA 交换机上的行为仍需设备验证。
+> **当前状态：** 0.2.0 提供只读的设备发现、概览和端口管理，不会修改任何网络配置。网桥、VLAN 的编辑与回滚保护将在后续阶段加入。已在 OpenWrt 25.12 上完成安装、RPC 与页面路由验证；真实 DSA 交换机上的端口详情仍需设备验证。
 
 ## 安装
 
@@ -57,11 +57,12 @@ make package/luci-app-switch-manager/compile V=s
 - **设备发现**：综合 `/sys/class/net`、DSA sysfs 属性、网桥、驱动与 PHY 信息识别物理端口，区分 DSA 用户端口、CPU/conduit 口、网桥、VLAN、无线与虚拟接口。
 - **能力检测**：按通用 DSA、Linux 网桥、PHY、ethtool 等能力提供者分别报告支持情况；缺省工具不会导致页面崩溃。
 - **概览**：交换机数量、已连接/总端口数、网桥数、VLAN 数、设备驱动与型号、端口链路/速率/双工/所属网桥、网桥的 VLAN 过滤与 STP 状态及成员。
+- **端口管理**：逐个物理端口展示链路、速率、双工、自动协商、MTU、所属网桥与 VLAN；展开详情可查看 PHY 地址/驱动/ID、支持及通告的链路模式，以及 64 位 RX/TX 字节、包、错误和丢包计数。
 - **非 DSA 设备**：明确提示没有检测到 Linux DSA 交换机，并继续展示以太网接口与网桥信息，不把普通以太网口伪装成交换机端口。
 - **只读 RPC**：`getStatus`、`getDevices`、`getPorts`、`getPortDetails`、`getCapabilities`、`getBridges`、`getVlans`、`getStatistics`、`getLive`。
 - **界面**：自动跟随 LuCI 的浅色/深色主题与语言；移动优先布局，窄屏卡片自动单列。
 
-规划中：端口管理、网桥管理、VLAN 矩阵与 PVID、端口隔离、流量统计、STP/IGMP Snooping/EEE 等可选能力，以及配置校验、备份、应用确认与自动回滚。
+规划中：网桥管理、VLAN 矩阵与 PVID、端口隔离、实时流量统计、STP/IGMP Snooping/EEE 等可选能力，以及配置校验、备份、应用确认与自动回滚。
 
 ## 兼容性
 
@@ -90,6 +91,7 @@ luci-app-switch-manager/
 ├── Makefile
 ├── htdocs/luci-static/resources/
 │   ├── view/switch-manager/overview.js
+│   ├── view/switch-manager/ports.js
 │   └── switch-manager/
 │       ├── js/api.js
 │       ├── js/helpers.js

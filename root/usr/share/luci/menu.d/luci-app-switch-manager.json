@@ -9,5 +9,17 @@
 		"depends": {
 			"acl": [ "luci-app-switch-manager" ]
 		}
+	},
+
+	"admin/network/switch-manager-ports": {
+		"title": "Port Management",
+		"order": 61,
+		"action": {
+			"type": "view",
+			"path": "switch-manager/ports"
+		},
+		"depends": {
+			"acl": [ "luci-app-switch-manager" ]
+		}
 	}
 }

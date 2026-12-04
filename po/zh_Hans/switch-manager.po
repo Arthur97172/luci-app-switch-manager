@@ -4,7 +4,7 @@
 #
 msgid ""
 msgstr ""
-"Project-Id-Version: luci-app-switch-manager 0.1.0\n"
+"Project-Id-Version: luci-app-switch-manager 0.2.0\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-12-04 00:00+0000\n"
 "PO-Revision-Date: 2026-12-04 00:00+0000\n"
@@ -132,3 +132,81 @@ msgstr "%s KB/s"
 
 msgid "%s B/s"
 msgstr "%s B/s"
+
+msgid "Port Management"
+msgstr "端口管理"
+
+msgid "Unable to load port information."
+msgstr "无法加载端口信息。"
+
+msgid "PHY"
+msgstr "PHY"
+
+msgid "PHY address"
+msgstr "PHY 地址"
+
+msgid "PHY driver"
+msgstr "PHY 驱动"
+
+msgid "PHY ID"
+msgstr "PHY ID"
+
+msgid "Link modes"
+msgstr "链路模式"
+
+msgid "Supported link modes"
+msgstr "支持的链路模式"
+
+msgid "Advertised link modes"
+msgstr "通告的链路模式"
+
+msgid "Statistics"
+msgstr "统计信息"
+
+msgid "RX bytes"
+msgstr "接收字节数"
+
+msgid "TX bytes"
+msgstr "发送字节数"
+
+msgid "RX packets"
+msgstr "接收包数"
+
+msgid "TX packets"
+msgstr "发送包数"
+
+msgid "RX errors"
+msgstr "接收错误"
+
+msgid "TX errors"
+msgstr "发送错误"
+
+msgid "RX dropped"
+msgstr "接收丢包"
+
+msgid "TX dropped"
+msgstr "发送丢包"
+
+msgid "Details"
+msgstr "详情"
+
+msgid "Close"
+msgstr "关闭"
+
+msgid "Loading"
+msgstr "加载中"
+
+msgid "No details available"
+msgstr "无可用详情"
+
+msgid "Auto-negotiation"
+msgstr "自动协商"
+
+msgid "MTU"
+msgstr "MTU"
+
+msgid "No physical ports detected"
+msgstr "未检测到物理端口"
+
+msgid "No DSA switch ports were found on this device."
+msgstr "在此设备上未找到 DSA 交换机端口。"

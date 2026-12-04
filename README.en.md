@@ -4,9 +4,9 @@
 
 A Linux DSA switch management interface for OpenWrt, with a LuCI JavaScript frontend and a ucode backend. It builds directly on OpenWrt's native DSA, Linux bridge, netifd, UCI and ubus/rpcd mechanisms and does not introduce a separate network configuration system.
 
-The page lives under **Network → Switch Manager** (`admin/network/switch-manager`).
+The page lives under **Network → Switch Manager** (overview, `admin/network/switch-manager`) and **Network → Port Management** (`admin/network/switch-manager-ports`).
 
-> **Current status:** 0.1.0 is the Phase 1 release. It provides read-only device discovery and an overview page and does not change any network configuration. Port, bridge and VLAN editing with rollback protection will follow in later phases. Phase 1 has been installed and its RPC interface verified on OpenWrt 25.12; behaviour on real DSA hardware still needs device testing.
+> **Current status:** 0.2.0 provides read-only device discovery, an overview and port management and does not change any network configuration. Bridge and VLAN editing with rollback protection will follow in later phases. It has been installed and its RPC interface and page routes verified on OpenWrt 25.12; port details on real DSA hardware still need device testing.
 
 ## Installation
 
@@ -57,11 +57,12 @@ Current release (read-only):
 - **Device discovery**: identifies physical ports from `/sys/class/net`, DSA sysfs attributes, bridges, driver and PHY information, distinguishing DSA user ports, CPU/conduit ports, bridges, VLANs, wireless and virtual interfaces.
 - **Capability detection**: generic Linux DSA, Linux bridge, PHY and ethtool capability providers report what is supported. A missing tool never crashes the page.
 - **Overview**: switch count, connected/total ports, bridges, VLANs, driver and model, per-port link/speed/duplex/bridge, and bridge VLAN filtering, STP state and members.
+- **Port management**: shows link, speed, duplex, auto-negotiation, MTU, bridge and VLANs for each physical port. Expanding a port reveals its PHY address/driver/ID, supported and advertised link modes, and 64-bit RX/TX byte, packet, error and drop counters.
 - **Non-DSA devices**: clearly reports that no Linux DSA switch was detected and still shows Ethernet interfaces and bridges, without presenting ordinary Ethernet ports as switch ports.
 - **Read-only RPC**: `getStatus`, `getDevices`, `getPorts`, `getPortDetails`, `getCapabilities`, `getBridges`, `getVlans`, `getStatistics`, `getLive`.
 - **Interface**: follows the LuCI light/dark appearance and language automatically; mobile-first layout with single-column cards on narrow screens.
 
-Planned: port management, bridge management, a VLAN matrix with PVID, port isolation, traffic statistics, optional STP/IGMP Snooping/EEE features, and configuration validation, backup, apply confirmation and automatic rollback.
+Planned: bridge management, a VLAN matrix with PVID, port isolation, live traffic statistics, optional STP/IGMP Snooping/EEE features, and configuration validation, backup, apply confirmation and automatic rollback.
 
 ## Compatibility
 
@@ -90,6 +91,7 @@ luci-app-switch-manager/
 ├── Makefile
 ├── htdocs/luci-static/resources/
 │   ├── view/switch-manager/overview.js
+│   ├── view/switch-manager/ports.js
 │   └── switch-manager/
 │       ├── js/api.js
 │       ├── js/helpers.js

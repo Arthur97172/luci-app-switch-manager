@@ -4,7 +4,7 @@
 #
 msgid ""
 msgstr ""
-"Project-Id-Version: luci-app-switch-manager 0.1.0\n"
+"Project-Id-Version: luci-app-switch-manager 0.2.0\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-12-04 00:00+0000\n"
 "PO-Revision-Date: 2026-12-04 00:00+0000\n"
@@ -133,3 +133,81 @@ msgstr "%s KB/s"
 
 msgid "%s B/s"
 msgstr "%s B/s"
+
+msgid "Port Management"
+msgstr "Port Management"
+
+msgid "Unable to load port information."
+msgstr "Unable to load port information."
+
+msgid "PHY"
+msgstr "PHY"
+
+msgid "PHY address"
+msgstr "PHY address"
+
+msgid "PHY driver"
+msgstr "PHY driver"
+
+msgid "PHY ID"
+msgstr "PHY ID"
+
+msgid "Link modes"
+msgstr "Link modes"
+
+msgid "Supported link modes"
+msgstr "Supported link modes"
+
+msgid "Advertised link modes"
+msgstr "Advertised link modes"
+
+msgid "Statistics"
+msgstr "Statistics"
+
+msgid "RX bytes"
+msgstr "RX bytes"
+
+msgid "TX bytes"
+msgstr "TX bytes"
+
+msgid "RX packets"
+msgstr "RX packets"
+
+msgid "TX packets"
+msgstr "TX packets"
+
+msgid "RX errors"
+msgstr "RX errors"
+
+msgid "TX errors"
+msgstr "TX errors"
+
+msgid "RX dropped"
+msgstr "RX dropped"
+
+msgid "TX dropped"
+msgstr "TX dropped"
+
+msgid "Details"
+msgstr "Details"
+
+msgid "Close"
+msgstr "Close"
+
+msgid "Loading"
+msgstr "Loading"
+
+msgid "No details available"
+msgstr "No details available"
+
+msgid "Auto-negotiation"
+msgstr "Auto-negotiation"
+
+msgid "MTU"
+msgstr "MTU"
+
+msgid "No physical ports detected"
+msgstr "No physical ports detected"
+
+msgid "No DSA switch ports were found on this device."
+msgstr "No DSA switch ports were found on this device."

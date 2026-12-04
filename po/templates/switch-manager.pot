@@ -4,7 +4,7 @@
 #
 msgid ""
 msgstr ""
-"Project-Id-Version: luci-app-switch-manager 0.1.0\n"
+"Project-Id-Version: luci-app-switch-manager 0.2.0\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-12-04 00:00+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
@@ -133,4 +133,84 @@ msgid "%s KB/s"
 msgstr ""
 
 msgid "%s B/s"
+msgstr ""
+
+#: root/usr/share/luci/menu.d/luci-app-switch-manager.json
+#: htdocs/luci-static/resources/view/switch-manager/ports.js
+msgid "Port Management"
+msgstr ""
+
+msgid "Unable to load port information."
+msgstr ""
+
+msgid "PHY"
+msgstr ""
+
+msgid "PHY address"
+msgstr ""
+
+msgid "PHY driver"
+msgstr ""
+
+msgid "PHY ID"
+msgstr ""
+
+msgid "Link modes"
+msgstr ""
+
+msgid "Supported link modes"
+msgstr ""
+
+msgid "Advertised link modes"
+msgstr ""
+
+msgid "Statistics"
+msgstr ""
+
+msgid "RX bytes"
+msgstr ""
+
+msgid "TX bytes"
+msgstr ""
+
+msgid "RX packets"
+msgstr ""
+
+msgid "TX packets"
+msgstr ""
+
+msgid "RX errors"
+msgstr ""
+
+msgid "TX errors"
+msgstr ""
+
+msgid "RX dropped"
+msgstr ""
+
+msgid "TX dropped"
+msgstr ""
+
+msgid "Details"
+msgstr ""
+
+msgid "Close"
+msgstr ""
+
+msgid "Loading"
+msgstr ""
+
+msgid "No details available"
+msgstr ""
+
+msgid "Auto-negotiation"
+msgstr ""
+
+msgid "MTU"
+msgstr ""
+
+msgid "No physical ports detected"
+msgstr ""
+
+msgid "No DSA switch ports were found on this device."
 msgstr ""

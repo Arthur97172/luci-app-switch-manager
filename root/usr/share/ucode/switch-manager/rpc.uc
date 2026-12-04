@@ -14,7 +14,7 @@ import * as statistics from 'switch-manager.statistics';
 import * as capabilities from 'switch-manager.capabilities';
 
 const API_VERSION = 1;
-const BACKEND_VERSION = '0.1.0';
+const BACKEND_VERSION = '0.2.0';
 
 function ok(data) {
 	return { status: 'ok', api: API_VERSION, data: data };

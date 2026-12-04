@@ -320,6 +320,31 @@
 	margin-top: var(--sm-gap);
 }
 
+/* Port details --------------------------------------------------------- */
+
+.sm-card-actions {
+	margin-top: 12px;
+}
+
+.sm-detail-toggle {
+	min-height: 44px;
+	width: 100%;
+}
+
+.sm-detail {
+	margin-top: 12px;
+	padding-top: 12px;
+	border-top: 1px solid var(--sm-border);
+}
+
+.sm-detail-section + .sm-detail-section {
+	margin-top: 10px;
+}
+
+.sm-detail .sm-kv {
+	margin-top: 6px;
+}
+
 /* Focus visibility ----------------------------------------------------- */
 
 .sm-app button:focus-visible,
