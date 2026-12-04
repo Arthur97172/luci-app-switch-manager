@@ -41,10 +41,12 @@ function write_file(path, text, mode) {
 }
 
 function mkdir(path) {
-	let st = fs.stat(path);
+	// lstat(), not stat(): a pre-created symlink must not redirect the state
+	// or backup directory to another location.
+	let st = fs.lstat(path);
 
-	if (st != null && st.type == 'directory')
-		return true;
+	if (st != null)
+		return st.type == 'directory';
 
 	return fs.mkdir(path) != null;
 }
@@ -71,7 +73,7 @@ function write_state(state) {
 
 	let tmp = STATE_FILE + '.tmp';
 
-	if (!write_file(tmp, sprintf('%J', state)))
+	if (!write_file(tmp, sprintf('%J', state), 384))
 		return false;
 
 	return fs.rename(tmp, STATE_FILE) != null;

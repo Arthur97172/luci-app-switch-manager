@@ -146,7 +146,7 @@ jobs:
             fi
             printf -- '- 架构 `all`：ucode 后端 + JavaScript 前端，同一份产物同时支持 ARM / x86 / MIPS 等所有平台\n'
             printf -- '- `luci-i18n-switch-manager-zh-cn`：中文翻译包，单独安装；不装则界面显示英文\n'
-            printf -- '- 当前版本为只读的设备发现与概览，不会修改网络配置\n'
+            printf -- '- 提示：所有配置变更为先校验、备份并通过服务端计时器等待确认，超时自动回滚\n'
             if [ -n "$missing" ]; then
               printf '\n注意：本次构建缺少：%s（详见 Actions 构建日志）\n' "$missing"
             fi
