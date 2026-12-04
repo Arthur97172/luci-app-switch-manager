@@ -4,6 +4,8 @@
 'require switch-manager.js.api as api';
 'require switch-manager.js.helpers as helpers';
 'require switch-manager.js.dialog as dialog';
+'require switch-manager.js.pending as pending';
+'require switch-manager.js.flow as flow';
 
 function loadStyles() {
 	[ 'common.css', 'responsive.css' ].forEach(function(name) {
@@ -21,12 +23,6 @@ function loadStyles() {
 
 function badge(text, tone) {
 	return E('span', { 'class': 'sm-badge' + (tone ? ' sm-badge-' + tone : '') }, text);
-}
-
-function errorText(reply) {
-	var code = reply && reply.error && reply.error.code ? reply.error.code : null;
-
-	return _('Configuration error') + (code ? ' (' + code + ')' : '');
 }
 
 function enabledLabel(value) {
@@ -108,34 +104,6 @@ function bridgeCard(bridge, portList, reload) {
 	}
 
 	return E('div', { 'class': 'sm-card sm-bridge' }, children);
-}
-
-function applyRequest(payload, close, errorNode, buttons) {
-	buttons.forEach(function(button) { button.disabled = true; });
-	errorNode.style.display = 'none';
-
-	function fail(reply) {
-		buttons.forEach(function(button) { button.disabled = false; });
-		errorNode.textContent = errorText(reply);
-		errorNode.style.display = '';
-	}
-
-	api.validateConfig(payload.action, payload.name, payload.ports,
-		payload.vlan_filtering === true, payload.stp === true).then(function(reply) {
-		if (!reply || reply.status !== 'ok' || !reply.data || reply.data.ok !== true)
-			return fail(reply);
-
-		return api.applyConfig(payload.action, payload.name, payload.ports,
-			payload.vlan_filtering === true, payload.stp === true, 120).then(function(applied) {
-			if (!applied || applied.status !== 'ok' || !applied.data || applied.data.ok !== true)
-				return fail(applied);
-
-			close();
-			window.location.reload();
-		});
-	}).catch(function() {
-		fail(null);
-	});
 }
 
 function openEditor(bridge, portList, reload) {
@@ -227,7 +195,7 @@ function openEditor(bridge, portList, reload) {
 			return;
 		}
 
-		applyRequest({
+		flow.apply({
 			action: isCreate ? 'bridge.create' : 'bridge.update',
 			name: name,
 			ports: ports,
@@ -259,7 +227,7 @@ function openDelete(bridge) {
 	var handle;
 
 	function submit() {
-		applyRequest({
+		flow.apply({
 			action: 'bridge.delete',
 			name: bridge.name,
 			ports: [],
@@ -279,61 +247,6 @@ function openDelete(bridge) {
 		],
 		actions: [ cancelButton, deleteButton ]
 	});
-}
-
-function pendingBanner(pending) {
-	var remaining = pending.remaining != null ? pending.remaining : 0;
-	var text = E('div', { 'class': 'sm-pending-text' }, '');
-
-	function update() {
-		if (remaining > 0) {
-			text.textContent = _('This configuration change is pending confirmation. It will be rolled back automatically in %s seconds.').format(remaining);
-			remaining--;
-		}
-		else {
-			text.textContent = _('The rollback timer has expired. Refresh to see the current state.');
-			window.clearInterval(timer);
-		}
-	}
-
-	update();
-
-	var timer = window.setInterval(update, 1000);
-
-	function call(button, method, closeText) {
-		button.disabled = true;
-
-		method(pending.token).then(function(reply) {
-			if (reply && reply.status === 'ok')
-				window.location.reload();
-			else
-				button.disabled = false;
-		}).catch(function() {
-			button.disabled = false;
-		});
-	}
-
-	var confirmButton = E('button', {
-		'class': 'btn cbi-button cbi-button-action',
-		'type': 'button',
-		'click': function() { call(confirmButton, api.confirmConfig); }
-	}, _('Confirm'));
-	var rollbackButton = E('button', {
-		'class': 'btn cbi-button cbi-button-reset',
-		'type': 'button',
-		'click': function() { call(rollbackButton, api.rollbackConfig); }
-	}, _('Rollback'));
-
-	var node = E('div', { 'class': 'sm-pending' }, [
-		text,
-		E('div', { 'class': 'sm-pending-actions' }, [ confirmButton, rollbackButton ])
-	]);
-
-	node.addEventListener('sm-destroy', function() {
-		window.clearInterval(timer);
-	});
-
-	return node;
 }
 
 function errorView() {
@@ -405,7 +318,7 @@ return view.extend({
 		]));
 
 		if (status.pending)
-			children.push(pendingBanner(status.pending));
+			children.push(pending.banner(status.pending));
 
 		if (status.warnings && status.warnings.indexOf('no_dsa_switch') !== -1) {
 			children.push(E('div', { 'class': 'sm-notice' }, [

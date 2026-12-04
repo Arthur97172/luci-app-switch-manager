@@ -15,7 +15,7 @@ import * as capabilities from 'switch-manager.capabilities';
 import * as config from 'switch-manager.config';
 
 const API_VERSION = 1;
-const BACKEND_VERSION = '0.3.0';
+const BACKEND_VERSION = '0.4.0';
 
 function ok(data) {
 	return { status: 'ok', api: API_VERSION, data: data };
@@ -257,7 +257,8 @@ const methods = {
 	},
 
 	validateConfig: {
-		args: { action: '', name: '', ports: [], vlan_filtering: false, stp: false },
+		args: { action: '', name: '', ports: [], vlan_filtering: false, stp: false,
+			device: '', members: '' },
 		call: function(request) {
 			return call(function() {
 				return config_result(config.validate(request.args ?? {}));
@@ -274,7 +275,8 @@ const methods = {
 	},
 
 	applyConfig: {
-		args: { action: '', name: '', ports: [], vlan_filtering: false, stp: false, timeout: 120 },
+		args: { action: '', name: '', ports: [], vlan_filtering: false, stp: false,
+			device: '', members: '', timeout: 120 },
 		call: function(request) {
 			return call(function() {
 				return config_result(config.apply(request.args ?? {}, request.args?.timeout));

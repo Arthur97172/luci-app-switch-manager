@@ -4,7 +4,7 @@
 #
 msgid ""
 msgstr ""
-"Project-Id-Version: luci-app-switch-manager 0.3.0\n"
+"Project-Id-Version: luci-app-switch-manager 0.4.0\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-12-04 00:00+0000\n"
 "PO-Revision-Date: 2026-12-04 00:00+0000\n"
@@ -274,3 +274,82 @@ msgstr "Unable to load bridge information."
 
 msgid "Cancel"
 msgstr "Cancel"
+
+msgid "VLAN Management"
+msgstr "VLAN Management"
+
+msgid "VLAN"
+msgstr "VLAN"
+
+msgid "VLAN matrix"
+msgstr "VLAN matrix"
+
+msgid "Bridge"
+msgstr "Bridge"
+
+msgid "Tagged"
+msgstr "Tagged"
+
+msgid "Untagged"
+msgstr "Untagged"
+
+msgid "Excluded"
+msgstr "Excluded"
+
+msgid "PVID"
+msgstr "PVID"
+
+msgid "Add VLAN"
+msgstr "Add VLAN"
+
+msgid "No VLANs configured"
+msgstr "No VLANs configured"
+
+msgid "Add a VLAN to define port membership."
+msgstr "Add a VLAN to define port membership."
+
+msgid "Unsaved changes"
+msgstr "Unsaved changes"
+
+msgid "Discard changes"
+msgstr "Discard changes"
+
+msgid "VLAN ID"
+msgstr "VLAN ID"
+
+msgid "VLAN ID must be between 1 and 4094."
+msgstr "VLAN ID must be between 1 and 4094."
+
+msgid "VLAN %s already exists."
+msgstr "VLAN %s already exists."
+
+msgid "Delete VLAN %s?"
+msgstr "Delete VLAN %s?"
+
+msgid "Delete VLAN %s"
+msgstr "Delete VLAN %s"
+
+msgid "The VLAN will be removed from this bridge."
+msgstr "The VLAN will be removed from this bridge."
+
+msgid "VLAN %s on port %s: %s"
+msgstr "VLAN %s on port %s: %s"
+
+
+msgid "Apply VLAN changes?"
+msgstr "Apply VLAN changes?"
+
+msgid "The VLAN configuration of %s will be replaced."
+msgstr "The VLAN configuration of %s will be replaced."
+
+msgid "This bridge carries the management interface. VLAN changes may disconnect this session; the change will roll back automatically if it is not confirmed."
+msgstr "This bridge carries the management interface. VLAN changes may disconnect this session; the change will roll back automatically if it is not confirmed."
+
+msgid "This bridge carries the management interface. The change may disconnect this session and will roll back automatically if it is not confirmed."
+msgstr "This bridge carries the management interface. The change may disconnect this session and will roll back automatically if it is not confirmed."
+
+msgid "Unable to load VLAN information."
+msgstr "Unable to load VLAN information."
+
+msgid "No bridge ports detected."
+msgstr "No bridge ports detected."

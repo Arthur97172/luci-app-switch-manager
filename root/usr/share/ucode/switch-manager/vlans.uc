@@ -1,16 +1,74 @@
 'use strict';
 
-// Bridge VLAN projection read through the kernel's rtnetlink bridge interface.
-// Runtime VLAN output is never the configuration source of truth; UCI owns the
-// persistent configuration. The default VLAN may or may not be reported
-// depending on the kernel when bridge VLAN filtering is disabled.
+// VLAN projection.
+//
+// Persistent intent lives in UCI `config bridge-vlan` sections (`device`,
+// `vlan`, `ports` with `ifname:t` / `ifname:u*` entries). Runtime membership is
+// read from the kernel's rtnl bridge interface. When a bridge has configured
+// VLAN sections those are authoritative; otherwise the runtime view is shown,
+// so an unconfigured bridge still reports the kernel's default VLAN.
 
+import * as uci from 'uci';
 import * as rtnl from 'rtnl';
 import * as util from 'switch-manager.util';
 import * as links from 'switch-manager.links';
+import * as bridges from 'switch-manager.bridges';
 
 const FLAG_PVID     = 2;
 const FLAG_UNTAGGED = 4;
+
+function list_value(value) {
+	if (type(value) == 'array')
+		return value;
+
+	if (value == null || value == '')
+		return [];
+
+	return [ value ];
+}
+
+function parse_ports(value) {
+	let out = {};
+
+	for (let item in list_value(value)) {
+		if (type(item) != 'string')
+			continue;
+
+		let m = match(item, /^([A-Za-z0-9_.-]{1,15})(:([ut])(\*)?)?$/);
+
+		if (m == null || !util.ifname_valid(m[1]))
+			continue;
+
+		out[m[1]] = {
+			tagged: m[3] == 't',
+			pvid: m[3] == 'u' && m[4] == '*'
+		};
+	}
+
+	return out;
+}
+
+function configured(device) {
+	let out = [];
+
+	uci.cursor().foreach('network', 'bridge-vlan', function(section) {
+		if (section.device != device)
+			return;
+
+		let id = int(section.vlan);
+
+		if (type(id) != 'int' || id < 1 || id > 4094)
+			return;
+
+		push(out, {
+			vlan: id,
+			ports: parse_ports(section.ports),
+			source: 'uci'
+		});
+	});
+
+	return sort(out, function(a, b) { return a.vlan - b.vlan; });
+}
 
 function dump() {
 	try {
@@ -44,29 +102,14 @@ function expand(entry) {
 	return out;
 }
 
-function bridges_by_name() {
-	let out = {};
+function runtime_vlans() {
+	let by_bridge = {};
+	let existing = {};
 
 	for (let entry in links.all()) {
-		if (entry.linkinfo?.info_kind != 'bridge')
-			continue;
-
-		out[entry.ifname] = {
-			device: entry.ifname,
-			filtering: entry.linkinfo?.info_data?.vlan_filtering == 1,
-			vlans: []
-		};
+		if (entry.linkinfo?.info_kind == 'bridge')
+			existing[entry.ifname] = true;
 	}
-
-	return out;
-}
-
-export function list(filter) {
-	let devices = bridges_by_name();
-	let order = [];
-
-	for (let name in devices)
-		push(order, name);
 
 	let seen = {};
 
@@ -76,31 +119,26 @@ export function list(filter) {
 		if (type(info) != 'array' || length(info) == 0)
 			continue;
 
-		let bridge = entry.master ?? (devices[entry.dev] ? entry.dev : null);
+		let bridge = entry.master ?? (existing[entry.dev] ? entry.dev : null);
 
-		if (!bridge || !devices[bridge])
+		if (!bridge || !existing[bridge])
 			continue;
-
-		if (filter != null && bridge != filter)
-			continue;
-
-		let dev = devices[bridge];
 
 		if (entry.dev == bridge)
 			continue; // bridge's own VLAN membership is not a port membership
 
+		if (!by_bridge[bridge])
+			by_bridge[bridge] = [];
+
 		for (let raw in info) {
 			for (let vlan in expand(raw)) {
 				let key = `${bridge}:${vlan.vlan}`;
-				let group;
+				let group = seen[key];
 
-				if (!seen[key]) {
-					group = { vlan: vlan.vlan, ports: {} };
+				if (group == null) {
+					group = { vlan: vlan.vlan, ports: {}, source: 'runtime' };
 					seen[key] = group;
-					push(dev.vlans, group);
-				}
-				else {
-					group = seen[key];
+					push(by_bridge[bridge], group);
 				}
 
 				group.ports[entry.dev] = {
@@ -111,16 +149,31 @@ export function list(filter) {
 		}
 	}
 
-	for (let name in order) {
-		let dev = devices[name];
+	for (let name in by_bridge)
+		by_bridge[name] = sort(by_bridge[name], function(a, b) { return a.vlan - b.vlan; });
 
-		dev.vlans = sort(dev.vlans, function(a, b) { return a.vlan - b.vlan; });
-	}
+	return by_bridge;
+}
 
+export function list(filter) {
+	let runtime = runtime_vlans();
 	let out = [];
 
-	for (let name in order)
-		push(out, devices[name]);
+	for (let bridge in bridges.list()) {
+		if (filter != null && bridge.name != filter)
+			continue;
+
+		let conf = configured(bridge.name);
+		let entries = length(conf) > 0 ? conf : (runtime[bridge.name] ?? []);
+
+		push(out, {
+			device: bridge.name,
+			filtering: bridge.vlanFiltering,
+			source: length(conf) > 0 ? 'uci' : 'runtime',
+			ports: bridge.ports,
+			vlans: entries
+		});
+	}
 
 	return out;
 }

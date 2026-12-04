@@ -565,3 +565,239 @@
 		animation: none !important;
 	}
 }
+
+/* VLAN matrix ---------------------------------------------------------- */
+
+.sm-badge-warn {
+	border-color: color-mix(in srgb, var(--sm-warn) 55%, transparent);
+	color: var(--sm-warn);
+}
+
+.sm-badge-info {
+	border-color: color-mix(in srgb, var(--sm-accent) 55%, transparent);
+	color: var(--sm-accent);
+}
+
+.sm-notice-warning {
+	border-left-color: var(--sm-warn);
+}
+
+.sm-dialog-warning {
+	margin-top: 10px;
+	padding: 8px 10px;
+	border-left: 3px solid var(--sm-warn);
+	border-radius: 4px;
+	background: var(--sm-surface);
+	font-size: 0.82rem;
+	line-height: 1.45;
+	color: var(--sm-text);
+	overflow-wrap: anywhere;
+}
+
+.sm-field-inline {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	min-width: 0;
+}
+
+.sm-field-inline label {
+	margin: 0;
+	font-size: 0.82rem;
+	font-weight: 600;
+	color: var(--sm-text);
+}
+
+.sm-select {
+	min-height: 44px;
+	min-width: 0;
+	max-width: 100%;
+	padding: 6px 10px;
+	border: 1px solid var(--sm-border);
+	border-radius: var(--sm-radius-sm);
+	background: transparent;
+	color: var(--sm-text);
+	font-size: 0.9rem;
+}
+
+.sm-field input[type="number"] {
+	width: 100%;
+	min-height: 44px;
+	padding: 8px 10px;
+	border: 1px solid var(--sm-border);
+	border-radius: var(--sm-radius-sm);
+	background: transparent;
+	color: var(--sm-text);
+	font-size: 0.9rem;
+}
+
+.sm-matrix-head {
+	flex-wrap: wrap;
+	gap: 8px;
+}
+
+.sm-matrix-wrap {
+	margin-top: 10px;
+	overflow-x: auto;
+	-webkit-overflow-scrolling: touch;
+	border: 1px solid var(--sm-border);
+	border-radius: var(--sm-radius-sm);
+}
+
+.sm-matrix {
+	width: 100%;
+	border-collapse: collapse;
+	font-size: 0.8rem;
+}
+
+.sm-matrix th,
+.sm-matrix td {
+	padding: 6px;
+	border-bottom: 1px solid var(--sm-border);
+	text-align: center;
+	vertical-align: middle;
+}
+
+.sm-matrix tbody tr:last-child th,
+.sm-matrix tbody tr:last-child td {
+	border-bottom: none;
+}
+
+.sm-matrix thead th {
+	position: sticky;
+	top: 0;
+	z-index: 2;
+	background: var(--sm-surface-strong);
+	font-weight: 600;
+	white-space: nowrap;
+	color: var(--sm-text);
+}
+
+.sm-matrix-corner,
+.sm-matrix-vlan {
+	position: sticky;
+	left: 0;
+	z-index: 1;
+	min-width: 82px;
+	background: var(--sm-surface-strong);
+	white-space: nowrap;
+}
+
+.sm-matrix thead .sm-matrix-corner {
+	z-index: 3;
+}
+
+.sm-vlan-id {
+	font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+	font-size: 0.8rem;
+}
+
+.sm-vlan-delete {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	width: 32px;
+	height: 32px;
+	margin-left: 2px;
+	padding: 0;
+	border: none;
+	border-radius: 50%;
+	background: transparent;
+	color: var(--sm-danger);
+	font-size: 1.1rem;
+	line-height: 1;
+	cursor: pointer;
+}
+
+.sm-vlan-delete:hover,
+.sm-vlan-delete:focus-visible {
+	background: var(--sm-surface);
+}
+
+.sm-cell {
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	justify-content: center;
+	gap: 2px;
+	width: 100%;
+	min-width: 92px;
+	min-height: 44px;
+	padding: 4px 6px;
+	border: 1px solid transparent;
+	border-radius: 8px;
+	font-size: 0.72rem;
+	font-weight: 600;
+	cursor: pointer;
+}
+
+.sm-cell-excluded {
+	border-color: var(--sm-border);
+	background: transparent;
+	color: var(--sm-text-low);
+}
+
+.sm-cell-tagged {
+	border-color: color-mix(in srgb, var(--sm-accent) 45%, transparent);
+	background: color-mix(in srgb, var(--sm-accent) 16%, transparent);
+	color: var(--sm-accent);
+}
+
+.sm-cell-untagged {
+	border-color: color-mix(in srgb, var(--sm-warn) 50%, transparent);
+	background: color-mix(in srgb, var(--sm-warn) 15%, transparent);
+	color: var(--sm-warn);
+}
+
+.sm-cell-pvid {
+	padding: 0 5px;
+	border-radius: 999px;
+	background: color-mix(in srgb, var(--sm-warn) 26%, transparent);
+	color: var(--sm-text);
+	font-size: 0.6rem;
+	font-weight: 600;
+}
+
+.sm-matrix-actions {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 8px;
+	margin-top: 12px;
+}
+
+.sm-matrix-actions .btn {
+	min-height: 44px;
+}
+
+.sm-dirty {
+	margin-right: auto;
+	font-size: 0.8rem;
+}
+
+.sm-legend {
+	margin-top: 8px;
+}
+
+@media (max-width: 767px) {
+	.sm-matrix-head {
+		align-items: stretch;
+	}
+
+	.sm-field-inline {
+		flex: 1 1 100%;
+	}
+
+	.sm-select {
+		flex: 1;
+	}
+
+	.sm-matrix-actions .btn {
+		flex: 1 1 120px;
+	}
+
+	.sm-matrix-actions .sm-dirty {
+		flex: 1 1 100%;
+		margin-right: 0;
+	}
+}

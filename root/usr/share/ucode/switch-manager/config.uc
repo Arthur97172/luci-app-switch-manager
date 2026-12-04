@@ -26,6 +26,8 @@ const BACKUP_FILE = BACKUP_DIR + '/network.backup';
 const ROLLBACK_SCRIPT = '/usr/share/ucode/switch-manager/rollback.uc';
 const BRIDGE_RE = /^br-[A-Za-z0-9_.-]{1,12}$/;
 const TOKEN_RE = /^[A-Fa-f0-9-]{16,64}$/;
+const MAX_VLANS = 128;
+const MAX_MEMBERS_LENGTH = 32768;
 
 function write_file(path, text, mode) {
 	if (fs.writefile(path, text) == null)
@@ -273,12 +275,174 @@ function plan_bridge(request) {
 	};
 }
 
+function plan_vlan(request) {
+	let device = request?.device;
+
+	if (request?.action != 'vlan.sync')
+		return { error: [ 'config.invalid_action', 'Unknown configuration action' ] };
+
+	if (!util.ifname_valid(device))
+		return { error: [ 'bridge.invalid_name', 'Invalid bridge name', { bridge: device } ] };
+
+	let bridge = bridges.find(device);
+
+	if (bridge == null)
+		return { error: [ 'bridge.not_found', 'Bridge not found', { bridge: device } ] };
+
+	// VLAN sections are persistent UCI objects; a bridge that only exists at
+	// runtime has no device section that could carry vlan_filtering.
+	if (find_device(device) == null)
+		return { error: [ 'vlan.device_unmanaged',
+			'Bridge has no persistent configuration', { bridge: device } ] };
+
+	let raw = request?.members;
+
+	if (type(raw) != 'string' || length(raw) > MAX_MEMBERS_LENGTH)
+		return { error: [ 'vlan.invalid_members', 'Invalid VLAN membership data' ] };
+
+	let doc;
+
+	try {
+		doc = json(raw);
+	}
+	catch (e) {
+		return { error: [ 'vlan.invalid_members', 'Invalid VLAN membership data' ] };
+	}
+
+	if (type(doc) != 'array')
+		return { error: [ 'vlan.invalid_members', 'Invalid VLAN membership data' ] };
+
+	if (length(doc) > MAX_VLANS)
+		return { error: [ 'vlan.too_many', 'Too many VLANs' ] };
+
+	let allowed = {};
+
+	for (let port in bridge.ports)
+		allowed[port] = true;
+
+	let seen_vlan = {};
+	let pvid_port = {};
+	let clean = [];
+
+	for (let entry in doc) {
+		let id = entry?.vlan;
+
+		if (type(id) != 'int' || id < 1 || id > 4094)
+			return { error: [ 'vlan.invalid_id', 'VLAN ID must be between 1 and 4094', { vlan: id } ] };
+
+		if (seen_vlan[id])
+			return { error: [ 'vlan.duplicate', 'Duplicate VLAN ID', { vlan: id } ] };
+
+		seen_vlan[id] = true;
+
+		let members = entry?.ports;
+
+		if (type(members) != 'array')
+			return { error: [ 'vlan.invalid_members', 'Invalid VLAN membership data', { vlan: id } ] };
+
+		let ports = [];
+		let seen_port = {};
+
+		for (let member in members) {
+			let name = member?.name;
+
+			if (!util.ifname_valid(name))
+				return { error: [ 'port.invalid', 'Invalid interface name', { port: name } ] };
+
+			if (allowed[name] !== true)
+				return { error: [ 'vlan.port_not_member', 'Port is not a member of this bridge',
+					{ port: name, bridge: device } ] };
+
+			if (seen_port[name])
+				return { error: [ 'vlan.duplicate_port', 'Duplicate port in VLAN',
+					{ port: name, vlan: id } ] };
+
+			seen_port[name] = true;
+
+			let tagged = member?.tagged === true;
+			let pvid = member?.pvid === true;
+
+			if (pvid && tagged)
+				return { error: [ 'vlan.pvid_tagged', 'The PVID must be untagged',
+					{ port: name, vlan: id } ] };
+
+			// A port has at most one untagged (PVID) VLAN.
+			if (pvid) {
+				if (pvid_port[name] != null)
+					return { error: [ 'vlan.multiple_pvid', 'A port can have only one untagged VLAN',
+						{ port: name, vlan: id } ] };
+
+				pvid_port[name] = id;
+			}
+
+			push(ports, { name: name, tagged: tagged, pvid: pvid });
+		}
+
+		// Empty VLANs are not persisted; removing a VLAN is done by deleting
+		// its section, not by keeping a memberless one.
+		if (length(ports) == 0)
+			return { error: [ 'vlan.no_ports', 'A VLAN needs at least one port', { vlan: id } ] };
+
+		push(clean, { vlan: id, ports: ports });
+	}
+
+	clean = sort(clean, function(a, b) { return a.vlan - b.vlan; });
+
+	return {
+		plan: {
+			action: 'vlan.sync',
+			device: device,
+			vlans: clean,
+			management: bridge.management === true
+		}
+	};
+}
+
 function apply_plan(plan) {
 	let cursor = uci.cursor();
 
 	// The ucode uci cursor only allocates new section names after the package
 	// has been parsed; force a read before adding a section.
 	cursor.foreach('network', 'device', function() { });
+
+	if (plan.action == 'vlan.sync') {
+		cursor.foreach('network', 'bridge-vlan', function() { });
+
+		for (let sid in bridge_vlan_sections(plan.device))
+			cursor.delete('network', sid);
+
+		for (let entry in plan.vlans) {
+			let sid = cursor.add('network', 'bridge-vlan');
+
+			cursor.set('network', sid, 'device', plan.device);
+			cursor.set('network', sid, 'vlan', sprintf('%d', entry.vlan));
+
+			let ports = [];
+
+			for (let member in entry.ports) {
+				if (member.tagged)
+					push(ports, `${member.name}:t`);
+				else if (member.pvid)
+					push(ports, `${member.name}:u*`);
+				else
+					push(ports, `${member.name}:u`);
+			}
+
+			cursor.set('network', sid, 'ports', ports);
+		}
+
+		let target = find_device(plan.device);
+
+		if (target == null)
+			return false;
+
+		if (length(plan.vlans) > 0)
+			cursor.set('network', target['.name'], 'vlan_filtering', '1');
+		else
+			cursor.delete('network', target['.name'], 'vlan_filtering');
+
+		return cursor.commit('network');
+	}
 
 	if (plan.action == 'bridge.delete') {
 		for (let sid in bridge_vlan_sections(plan.name))
@@ -381,16 +545,29 @@ export function backup_manual() {
 }
 
 export function validate(request) {
-	let result = plan_bridge(request);
+	let action = request?.action;
+	let is_vlan = type(action) == 'string' && match(action, /^vlan\./) != null;
+	let result = is_vlan ? plan_vlan(request) : plan_bridge(request);
 
 	if (result.error != null)
 		return { ok: false, code: result.error[0], message: result.error[1], params: result.error[2] };
 
+	let warnings = [];
+	let disruptive = false;
+
+	// VLAN changes on the bridge that carries a management address can cut the
+	// current session. They are allowed because the rollback timer protects
+	// them, but the caller is told before applying.
+	if (result.plan.management === true) {
+		push(warnings, 'management_bridge');
+		disruptive = true;
+	}
+
 	return {
 		ok: true,
 		plan: result.plan,
-		disruptive: false,
-		warnings: []
+		disruptive: disruptive,
+		warnings: warnings
 	};
 }
 
@@ -431,7 +608,7 @@ export function apply(request, timeout) {
 		rolled_back: false,
 		backup: BACKUP_FILE,
 		action: check.plan.action,
-		name: check.plan.name
+		name: check.plan.name ?? check.plan.device
 	};
 
 	if (!write_state(state)) {

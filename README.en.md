@@ -4,9 +4,9 @@
 
 A Linux DSA switch management interface for OpenWrt, with a LuCI JavaScript frontend and a ucode backend. It builds directly on OpenWrt's native DSA, Linux bridge, netifd, UCI and ubus/rpcd mechanisms and does not introduce a separate network configuration system.
 
-The pages live under **Network → Switch Manager** (overview, `admin/network/switch-manager`), **Network → Port Management** (`admin/network/switch-manager-ports`) and **Network → Bridge Management** (`admin/network/switch-manager-bridges`).
+The pages live under **Network → Switch Manager** (overview, `admin/network/switch-manager`), **Network → Port Management** (`admin/network/switch-manager-ports`), **Network → Bridge Management** (`admin/network/switch-manager-bridges`) and **Network → VLAN Management** (`admin/network/switch-manager-vlans`).
 
-> **Current status:** 0.3.0 provides read-only device discovery, an overview and port management, plus bridge management: create, update and delete bridges, set port members, VLAN filtering and STP. Every change is validated and backed up, then confirmed through a server-side timer that rolls it back automatically if confirmation does not arrive. Installed and verified on OpenWrt 25.12 through RPC, page routes and a mobile browser flow (using a `dummy0` test bridge); ports and VLAN behaviour on real DSA hardware still need device testing.
+> **Current status:** 0.4.0 provides device discovery, an overview, port management, bridge management and VLAN management. The VLAN page edits port membership in a matrix with tagged, untagged (PVID) and excluded states, and creates, updates and deletes VLANs. Every change is validated and backed up, then confirmed through a server-side timer that rolls it back automatically if confirmation does not arrive. Installed and verified on OpenWrt 25.12 through RPC, page routes and a mobile browser flow (using a `dummy0` test bridge); ports and VLAN behaviour on real DSA hardware still need device testing.
 
 ## Installation
 
@@ -57,12 +57,13 @@ The package is written to `bin/packages/<arch>/base/`.
 - **Overview**: switch count, connected/total ports, bridges, VLANs, driver and model, per-port link/speed/duplex/bridge, and bridge VLAN filtering, STP state and members.
 - **Port management**: shows link, speed, duplex, auto-negotiation, MTU, bridge and VLANs for each physical port. Expanding a port reveals its PHY address/driver/ID, supported and advertised link modes, and 64-bit RX/TX byte, packet, error and drop counters.
 - **Bridge management**: lists runtime bridges and their members, and creates, updates and deletes bridges with port members, VLAN filtering and STP. The bridge carrying the management address is protected and cannot be changed or removed here. Mobile uses a bottom-drawer form.
+- **VLAN management**: edits port membership in a matrix, distinguishing tagged, untagged (PVID) and excluded ports; creates, updates and deletes VLANs, and validates the VLAN ID range, port membership and PVID uniqueness. The management bridge is shown with a disconnection warning, and changes stay under server-side rollback protection. The mobile matrix scrolls horizontally with a sticky header and VLAN column.
 - **Configuration safety**: full validation before anything is written; `/etc/config/network` is backed up first; changes are committed through UCI and applied by netifd; an independent server-side timer waits for confirmation and restores the previous configuration if the browser disconnects or the deadline passes; a second apply is refused while a change is pending.
 - **Non-DSA devices**: clearly reports that no Linux DSA switch was detected and still shows Ethernet interfaces and bridges, without presenting ordinary Ethernet ports as switch ports.
 - **RPC**: read-only `getStatus`, `getDevices`, `getPorts`, `getPortDetails`, `getCapabilities`, `getBridges`, `getVlans`, `getStatistics`, `getLive`; configuration `validateConfig`, `backupConfig`, `applyConfig`, `confirmConfig`, `rollbackConfig`, with read and write permissions separated in the rpcd ACL.
 - **Interface**: follows the LuCI light/dark appearance and language automatically; mobile-first layout with single-column cards on narrow screens.
 
-Planned: a VLAN matrix with PVID, port isolation, live traffic statistics, and optional STP/IGMP Snooping/EEE features.
+Planned: port isolation, live traffic statistics, and optional STP/IGMP Snooping/EEE features.
 
 ## Compatibility
 
@@ -93,10 +94,13 @@ luci-app-switch-manager/
 │   ├── view/switch-manager/overview.js
 │   ├── view/switch-manager/ports.js
 │   ├── view/switch-manager/bridges.js
+│   ├── view/switch-manager/vlans.js
 │   └── switch-manager/
 │       ├── js/api.js
 │       ├── js/helpers.js
 │       ├── js/dialog.js
+│       ├── js/flow.js
+│       ├── js/pending.js
 │       └── css/{common,responsive}.css
 ├── root/usr/share/
 │   ├── ucode/switch-manager/*.uc

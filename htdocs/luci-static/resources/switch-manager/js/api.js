@@ -23,10 +23,10 @@ return baseclass.extend({
 	live: declare('getLive'),
 
 	validateConfig: declare('validateConfig',
-		[ 'action', 'name', 'ports', 'vlan_filtering', 'stp' ]),
+		[ 'action', 'name', 'ports', 'vlan_filtering', 'stp', 'device', 'members' ]),
 	backupConfig: declare('backupConfig'),
 	applyConfig: declare('applyConfig',
-		[ 'action', 'name', 'ports', 'vlan_filtering', 'stp', 'timeout' ]),
+		[ 'action', 'name', 'ports', 'vlan_filtering', 'stp', 'device', 'members', 'timeout' ]),
 	confirmConfig: declare('confirmConfig', [ 'token' ]),
 	rollbackConfig: declare('rollbackConfig', [ 'token' ])
 });

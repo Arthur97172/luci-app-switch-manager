@@ -4,7 +4,7 @@
 #
 msgid ""
 msgstr ""
-"Project-Id-Version: luci-app-switch-manager 0.3.0\n"
+"Project-Id-Version: luci-app-switch-manager 0.4.0\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-12-04 00:00+0000\n"
 "PO-Revision-Date: 2026-12-04 00:00+0000\n"
@@ -273,3 +273,82 @@ msgstr "无法加载网桥信息。"
 
 msgid "Cancel"
 msgstr "取消"
+
+msgid "VLAN Management"
+msgstr "VLAN 管理"
+
+msgid "VLAN"
+msgstr "VLAN"
+
+msgid "VLAN matrix"
+msgstr "VLAN 矩阵"
+
+msgid "Bridge"
+msgstr "网桥"
+
+msgid "Tagged"
+msgstr "带标签"
+
+msgid "Untagged"
+msgstr "不带标签"
+
+msgid "Excluded"
+msgstr "不参与"
+
+msgid "PVID"
+msgstr "PVID"
+
+msgid "Add VLAN"
+msgstr "添加 VLAN"
+
+msgid "No VLANs configured"
+msgstr "未配置 VLAN"
+
+msgid "Add a VLAN to define port membership."
+msgstr "添加 VLAN 以定义端口成员关系。"
+
+msgid "Unsaved changes"
+msgstr "有未保存的更改"
+
+msgid "Discard changes"
+msgstr "放弃更改"
+
+msgid "VLAN ID"
+msgstr "VLAN ID"
+
+msgid "VLAN ID must be between 1 and 4094."
+msgstr "VLAN ID 必须介于 1 和 4094 之间。"
+
+msgid "VLAN %s already exists."
+msgstr "VLAN %s 已存在。"
+
+msgid "Delete VLAN %s?"
+msgstr "删除 VLAN %s？"
+
+msgid "Delete VLAN %s"
+msgstr "删除 VLAN %s"
+
+msgid "The VLAN will be removed from this bridge."
+msgstr "该 VLAN 将从网桥中移除。"
+
+msgid "VLAN %s on port %s: %s"
+msgstr "VLAN %s 端口 %s：%s"
+
+
+msgid "Apply VLAN changes?"
+msgstr "应用 VLAN 更改？"
+
+msgid "The VLAN configuration of %s will be replaced."
+msgstr "将替换 %s 的 VLAN 配置。"
+
+msgid "This bridge carries the management interface. VLAN changes may disconnect this session; the change will roll back automatically if it is not confirmed."
+msgstr "此网桥承载管理接口。更改 VLAN 可能断开当前会话；如果未确认，更改将自动回滚。"
+
+msgid "This bridge carries the management interface. The change may disconnect this session and will roll back automatically if it is not confirmed."
+msgstr "此网桥承载管理接口。更改可能断开当前会话，如果未确认将自动回滚。"
+
+msgid "Unable to load VLAN information."
+msgstr "无法加载 VLAN 信息。"
+
+msgid "No bridge ports detected."
+msgstr "未检测到网桥端口。"

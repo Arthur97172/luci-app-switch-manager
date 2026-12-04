@@ -33,5 +33,17 @@
 		"depends": {
 			"acl": [ "luci-app-switch-manager" ]
 		}
+	},
+
+	"admin/network/switch-manager-vlans": {
+		"title": "VLAN Management",
+		"order": 63,
+		"action": {
+			"type": "view",
+			"path": "switch-manager/vlans"
+		},
+		"depends": {
+			"acl": [ "luci-app-switch-manager" ]
+		}
 	}
 }
