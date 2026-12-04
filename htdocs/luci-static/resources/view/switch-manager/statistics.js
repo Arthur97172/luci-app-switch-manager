@@ -190,8 +190,7 @@ function errorView() {
 	return E('div', { 'class': 'sm-app' }, [
 		E('div', { 'class': 'sm-header' }, [
 			E('div', {}, [
-				E('h2', { 'class': 'sm-title' }, _('Switch Manager')),
-				E('div', { 'class': 'sm-subtitle' }, _('Traffic Statistics'))
+				E('h2', { 'class': 'sm-title' }, _('Traffic Statistics'))
 			])
 		]),
 		E('div', { 'class': 'sm-error' }, [
@@ -264,8 +263,7 @@ return view.extend({
 		var children = [
 			E('div', { 'class': 'sm-header' }, [
 				E('div', {}, [
-					E('h2', { 'class': 'sm-title' }, _('Switch Manager')),
-					E('div', { 'class': 'sm-subtitle' }, _('Traffic Statistics'))
+					E('h2', { 'class': 'sm-title' }, _('Traffic Statistics'))
 				]),
 				E('button', {
 					'class': 'btn cbi-button',
