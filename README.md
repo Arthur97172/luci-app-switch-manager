@@ -4,9 +4,9 @@
 
 面向 OpenWrt 的 Linux DSA 交换机管理界面，采用 LuCI JavaScript 前端与 ucode 后端，直接构建在 OpenWrt 原生的 DSA、Linux 网桥、netifd、UCI 和 ubus/rpcd 之上，不引入独立的网络配置体系。
 
-页面位于 **网络 → 交换机管理**（概览，`admin/network/switch-manager`）与 **网络 → 端口管理**（`admin/network/switch-manager-ports`）。
+页面位于 **网络 → 交换机管理**（概览，`admin/network/switch-manager`）、**网络 → 端口管理**（`admin/network/switch-manager-ports`）与 **网络 → 网桥管理**（`admin/network/switch-manager-bridges`）。
 
-> **当前状态：** 0.2.0 提供只读的设备发现、概览和端口管理，不会修改任何网络配置。网桥、VLAN 的编辑与回滚保护将在后续阶段加入。已在 OpenWrt 25.12 上完成安装、RPC 与页面路由验证；真实 DSA 交换机上的端口详情仍需设备验证。
+> **当前状态：** 0.3.0 提供只读的设备发现、概览和端口管理，并新增网桥管理：创建、修改、删除网桥，设置端口成员、VLAN 过滤与 STP，所有变更先校验、备份，再通过服务端计时器等待确认，超时自动回滚。已在 OpenWrt 25.12 上完成安装、RPC、页面与移动端浏览器流程验证（使用 `dummy0` 测试网桥）；真实 DSA 交换机上的端口与 VLAN 行为仍需设备验证。
 
 ## 安装
 
@@ -52,17 +52,19 @@ make package/luci-app-switch-manager/compile V=s
 
 ## 功能
 
-当前版本（只读）：
+功能：
 
 - **设备发现**：综合 `/sys/class/net`、DSA sysfs 属性、网桥、驱动与 PHY 信息识别物理端口，区分 DSA 用户端口、CPU/conduit 口、网桥、VLAN、无线与虚拟接口。
 - **能力检测**：按通用 DSA、Linux 网桥、PHY、ethtool 等能力提供者分别报告支持情况；缺省工具不会导致页面崩溃。
 - **概览**：交换机数量、已连接/总端口数、网桥数、VLAN 数、设备驱动与型号、端口链路/速率/双工/所属网桥、网桥的 VLAN 过滤与 STP 状态及成员。
 - **端口管理**：逐个物理端口展示链路、速率、双工、自动协商、MTU、所属网桥与 VLAN；展开详情可查看 PHY 地址/驱动/ID、支持及通告的链路模式，以及 64 位 RX/TX 字节、包、错误和丢包计数。
+- **网桥管理**：列出运行中的网桥及成员，创建、修改和删除网桥，配置端口成员、VLAN 过滤和 STP；承载管理地址的网桥受保护，不能在此修改或删除。移动端使用底部抽屉表单。
+- **配置安全**：应用前完整校验；写入前备份 `/etc/config/network`；变更通过 UCI 提交并由 netifd 生效；服务端独立计时器等待确认，浏览器断开或超时后自动恢复原配置；未确认期间拒绝再次应用。
 - **非 DSA 设备**：明确提示没有检测到 Linux DSA 交换机，并继续展示以太网接口与网桥信息，不把普通以太网口伪装成交换机端口。
-- **只读 RPC**：`getStatus`、`getDevices`、`getPorts`、`getPortDetails`、`getCapabilities`、`getBridges`、`getVlans`、`getStatistics`、`getLive`。
+- **RPC**：只读方法 `getStatus`、`getDevices`、`getPorts`、`getPortDetails`、`getCapabilities`、`getBridges`、`getVlans`、`getStatistics`、`getLive`；配置方法 `validateConfig`、`backupConfig`、`applyConfig`、`confirmConfig`、`rollbackConfig`，读写权限在 rpcd ACL 中分离。
 - **界面**：自动跟随 LuCI 的浅色/深色主题与语言；移动优先布局，窄屏卡片自动单列。
 
-规划中：网桥管理、VLAN 矩阵与 PVID、端口隔离、实时流量统计、STP/IGMP Snooping/EEE 等可选能力，以及配置校验、备份、应用确认与自动回滚。
+规划中：VLAN 矩阵与 PVID、端口隔离、实时流量统计、STP/IGMP Snooping/EEE 等可选能力。
 
 ## 兼容性
 
@@ -70,13 +72,13 @@ make package/luci-app-switch-manager/compile V=s
 - OpenWrt 25.12.x（apk）。
 - 主题：`luci-theme-bootstrap`、`luci-theme-argon` 2.x / 3.x，自动适配浅色与深色外观，无独立主题开关。
 - 语言：English / 简体中文，跟随 LuCI 语言设置；缺失翻译回退英文。
-- 与 `luci-app-sqm`、`firewall4`、netifd 及原生 LuCI 网络配置共存；本版本不写入 UCI、不修改防火墙、不执行任何配置变更。
+- 与 `luci-app-sqm`、`firewall4`、netifd 及原生 LuCI 网络配置共存；不修改防火墙，不操作 SQM，不直接写交换机 ASIC。
 
 ## 安全说明
 
-- 所有 RPC 调用都经过 LuCI 会话与 rpcd ACL 校验；当前 ACL 只开放只读方法。
-- 后端不提供任意命令执行接口，不拼接用户输入到 shell 命令。
-- 统计信息为只读采集；页面不会静默修改 WAN、LAN 或防火墙配置。
+- 所有 RPC 调用都经过 LuCI 会话与 rpcd ACL 校验；只读方法与配置方法权限分离。
+- 后端不提供任意命令执行接口，不拼接用户输入到 shell 命令；网桥名、接口名和令牌都经过严格校验。
+- 配置方法只修改 `/etc/config/network` 中受管的网桥与伴随接口，不触碰 WAN、LAN 或防火墙；管理网桥受保护。
 
 ## 工作原理
 
@@ -92,9 +94,11 @@ luci-app-switch-manager/
 ├── htdocs/luci-static/resources/
 │   ├── view/switch-manager/overview.js
 │   ├── view/switch-manager/ports.js
+│   ├── view/switch-manager/bridges.js
 │   └── switch-manager/
 │       ├── js/api.js
 │       ├── js/helpers.js
+│       ├── js/dialog.js
 │       └── css/{common,responsive}.css
 ├── root/usr/share/
 │   ├── ucode/switch-manager/*.uc

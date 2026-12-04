@@ -2,6 +2,8 @@
 
 // Presentation helpers shared by Switch Manager views.
 
+'require baseclass';
+
 function speedLabel(speed) {
 	if (speed == null || speed <= 0)
 		return _('Not detected');
@@ -39,9 +41,9 @@ function bridgeHasWarning(status) {
 	return status && status.warnings && status.warnings.indexOf('no_dsa_switch') !== -1;
 }
 
-return {
+return baseclass.extend({
 	speedLabel: speedLabel,
 	duplexLabel: duplexLabel,
 	rateLabel: rateLabel,
 	bridgeHasWarning: bridgeHasWarning
-};
+});

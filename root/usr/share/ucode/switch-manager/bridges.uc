@@ -107,12 +107,30 @@ export function list() {
 				push(b.ports, port);
 	});
 
+	// A bridge carrying a configured L3 interface is the one the device is
+	// reachable on (LAN, management VLAN, ...). It must not be deleted or
+	// reconfigured from Switch Manager.
+	let level3 = {};
+
+	cursor.foreach('network', 'interface', function(section) {
+		let device = section.device ?? section.ifname;
+
+		if (device == null || section.proto == null || section.proto == 'none')
+			return;
+
+		level3[device] = true;
+	});
+
 	let out = [];
 
 	for (let name in order) {
 		let b = byname[name];
 
 		b.ports = sort(util.unique(b.ports));
+
+		if (level3[name] === true)
+			b.management = true;
+
 		push(out, b);
 	}
 

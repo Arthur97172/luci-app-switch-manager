@@ -12,9 +12,10 @@ import * as bridges from 'switch-manager.bridges';
 import * as vlans from 'switch-manager.vlans';
 import * as statistics from 'switch-manager.statistics';
 import * as capabilities from 'switch-manager.capabilities';
+import * as config from 'switch-manager.config';
 
 const API_VERSION = 1;
-const BACKEND_VERSION = '0.2.0';
+const BACKEND_VERSION = '0.3.0';
 
 function ok(data) {
 	return { status: 'ok', api: API_VERSION, data: data };
@@ -27,6 +28,13 @@ function fail(code, message, params) {
 		error.params = params;
 
 	return { status: 'error', api: API_VERSION, error: error };
+}
+
+function config_result(result) {
+	if (result != null && result.ok === false)
+		return fail(result.code ?? 'config.error', result.message ?? 'Configuration error', result.params);
+
+	return result;
 }
 
 function call(fn) {
@@ -103,6 +111,8 @@ function get_status() {
 	if (length(devices) == 0)
 		push(warnings, 'no_dsa_switch');
 
+	let pending = config.pending();
+
 	return {
 		backend: { available: true, version: BACKEND_VERSION, api: API_VERSION },
 		release: release_info(),
@@ -111,7 +121,13 @@ function get_status() {
 		bridges: length(bridge_list),
 		vlans: vlan_count(),
 		rates: { rx: 0, tx: 0 },
-		pending: null,
+		pending: pending != null ? {
+			token: pending.token,
+			action: pending.action,
+			name: pending.name,
+			expires: pending.expires,
+			remaining: max(0, int(pending.expires) - int(clock()[0]))
+		} : null,
 		warnings: warnings
 	};
 }
@@ -236,6 +252,50 @@ const methods = {
 					rates: {},
 					pending: null
 				};
+			});
+		}
+	},
+
+	validateConfig: {
+		args: { action: '', name: '', ports: [], vlan_filtering: false, stp: false },
+		call: function(request) {
+			return call(function() {
+				return config_result(config.validate(request.args ?? {}));
+			});
+		}
+	},
+
+	backupConfig: {
+		call: function() {
+			return call(function() {
+				return config_result(config.backup_manual());
+			});
+		}
+	},
+
+	applyConfig: {
+		args: { action: '', name: '', ports: [], vlan_filtering: false, stp: false, timeout: 120 },
+		call: function(request) {
+			return call(function() {
+				return config_result(config.apply(request.args ?? {}, request.args?.timeout));
+			});
+		}
+	},
+
+	confirmConfig: {
+		args: { token: '' },
+		call: function(request) {
+			return call(function() {
+				return config_result(config.confirm(request.args?.token));
+			});
+		}
+	},
+
+	rollbackConfig: {
+		args: { token: '' },
+		call: function(request) {
+			return call(function() {
+				return config_result(config.rollback(request.args?.token));
 			});
 		}
 	}

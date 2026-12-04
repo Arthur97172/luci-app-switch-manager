@@ -4,7 +4,7 @@
 #
 msgid ""
 msgstr ""
-"Project-Id-Version: luci-app-switch-manager 0.2.0\n"
+"Project-Id-Version: luci-app-switch-manager 0.3.0\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-12-04 00:00+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
@@ -214,3 +214,66 @@ msgstr ""
 
 msgid "No DSA switch ports were found on this device."
 msgstr ""
+
+msgid "Add bridge"
+msgstr "Add bridge"
+
+msgid "Apply changes"
+msgstr "Apply changes"
+
+msgid "Bridge Management"
+msgstr "Bridge Management"
+
+msgid "Bridge name"
+msgstr "Bridge name"
+
+msgid "Bridge name is required."
+msgstr "Bridge name is required."
+
+msgid "Configuration error"
+msgstr "Configuration error"
+
+msgid "Confirm"
+msgstr "Confirm"
+
+msgid "Create a bridge to group ports and manage VLANs."
+msgstr "Create a bridge to group ports and manage VLANs."
+
+msgid "Delete"
+msgstr "Delete"
+
+msgid "Delete bridge %s?"
+msgstr "Delete bridge %s?"
+
+msgid "Edit"
+msgstr "Edit"
+
+msgid "Edit bridge"
+msgstr "Edit bridge"
+
+msgid "Management bridge"
+msgstr "Management bridge"
+
+msgid "No bridges configured"
+msgstr "No bridges configured"
+
+msgid "Rollback"
+msgstr "Rollback"
+
+msgid "Select at least one port."
+msgstr "Select at least one port."
+
+msgid "The bridge will be removed and its ports released."
+msgstr "The bridge will be removed and its ports released."
+
+msgid "The rollback timer has expired. Refresh to see the current state."
+msgstr "The rollback timer has expired. Refresh to see the current state."
+
+msgid "This configuration change is pending confirmation. It will be rolled back automatically in %s seconds."
+msgstr "This configuration change is pending confirmation. It will be rolled back automatically in %s seconds."
+
+msgid "Unable to load bridge information."
+msgstr "Unable to load bridge information."
+
+msgid "Cancel"
+msgstr "Cancel"

@@ -345,6 +345,212 @@
 	margin-top: 6px;
 }
 
+/* Dialog / bottom drawer ---------------------------------------------- */
+
+.sm-overlay {
+	position: fixed;
+	inset: 0;
+	z-index: 900;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	padding: 16px;
+	padding-bottom: calc(16px + env(safe-area-inset-bottom, 0px));
+	background: rgba(0, 0, 0, 0.45);
+	overflow-y: auto;
+}
+
+.sm-dialog {
+	width: 100%;
+	max-width: 520px;
+	max-height: calc(100vh - 32px);
+	max-height: calc(100dvh - 32px);
+	display: flex;
+	flex-direction: column;
+	min-width: 0;
+	border: 1px solid var(--sm-border);
+	border-radius: var(--sm-radius);
+	background: var(--sm-surface-strong, var(--background-color, #fff));
+	color: var(--sm-text);
+	box-shadow: 0 18px 48px rgba(0, 0, 0, 0.28);
+}
+
+.sm-dialog-title {
+	margin: 0;
+	padding: 16px 16px 8px;
+	font-size: 1rem;
+	font-weight: 600;
+	overflow-wrap: anywhere;
+}
+
+.sm-dialog-body {
+	flex: 1 1 auto;
+	min-height: 0;
+	padding: 4px 16px 16px;
+	overflow-y: auto;
+	-webkit-overflow-scrolling: touch;
+}
+
+.sm-dialog-actions {
+	display: flex;
+	flex-wrap: wrap;
+	justify-content: flex-end;
+	gap: 8px;
+	padding: 12px 16px;
+	padding-bottom: calc(12px + env(safe-area-inset-bottom, 0px));
+	border-top: 1px solid var(--sm-border);
+}
+
+.sm-dialog-actions .btn {
+	min-height: 44px;
+}
+
+.sm-field {
+	margin-top: 12px;
+}
+
+.sm-field:first-child {
+	margin-top: 0;
+}
+
+.sm-field label,
+.sm-field-label {
+	display: block;
+	margin-bottom: 6px;
+	font-size: 0.82rem;
+	font-weight: 600;
+	color: var(--sm-text);
+}
+
+.sm-field input[type="text"] {
+	width: 100%;
+	min-height: 44px;
+	padding: 8px 10px;
+	border: 1px solid var(--sm-border);
+	border-radius: var(--sm-radius-sm);
+	background: transparent;
+	color: var(--sm-text);
+	font-size: 0.9rem;
+}
+
+.sm-checks {
+	display: grid;
+	grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+	gap: 4px;
+	max-height: 220px;
+	overflow-y: auto;
+	padding: 4px;
+	border: 1px solid var(--sm-border);
+	border-radius: var(--sm-radius-sm);
+}
+
+.sm-check {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	min-height: 40px;
+	padding: 4px 6px;
+	font-size: 0.85rem;
+}
+
+.sm-check input {
+	flex: none;
+	width: 18px;
+	height: 18px;
+}
+
+.sm-dialog-error {
+	margin-top: 12px;
+	padding: 8px 10px;
+	border-left: 3px solid var(--sm-danger);
+	border-radius: 4px;
+	background: var(--sm-surface);
+	font-size: 0.82rem;
+	color: var(--sm-text);
+	overflow-wrap: anywhere;
+}
+
+/* Pending confirmation banner ------------------------------------------ */
+
+.sm-pending {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 10px;
+	margin-bottom: 14px;
+	padding: 12px 14px;
+	border: 1px solid var(--sm-border);
+	border-left: 3px solid var(--sm-warn);
+	border-radius: var(--sm-radius);
+	background: var(--sm-surface);
+}
+
+.sm-pending-text {
+	flex: 1 1 220px;
+	min-width: 0;
+	font-size: 0.84rem;
+	color: var(--sm-text);
+	overflow-wrap: anywhere;
+}
+
+.sm-pending-actions {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 8px;
+}
+
+.sm-pending-actions .btn {
+	min-height: 44px;
+}
+
+@media (max-width: 767px) {
+	.sm-overlay {
+		align-items: flex-end;
+		padding: 0;
+	}
+
+	.sm-dialog {
+		max-width: none;
+		max-height: calc(100vh - 48px);
+		max-height: calc(100dvh - 48px);
+		border-bottom: 0;
+		border-radius: var(--sm-radius) var(--sm-radius) 0 0;
+	}
+
+	.sm-dialog-actions {
+		position: sticky;
+		bottom: 0;
+		background: inherit;
+	}
+
+	.sm-dialog-actions .btn {
+		flex: 1 1 120px;
+	}
+}
+
+/* Bridge actions ------------------------------------------------------- */
+
+.sm-header-actions {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 8px;
+}
+
+.sm-header-actions .btn,
+.sm-bridge-actions .btn {
+	min-height: 44px;
+}
+
+.sm-bridge-actions {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 8px;
+}
+
+.sm-bridge-actions .btn {
+	flex: 1 1 120px;
+}
+
 /* Focus visibility ----------------------------------------------------- */
 
 .sm-app button:focus-visible,

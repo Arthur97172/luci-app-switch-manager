@@ -1,5 +1,6 @@
 'use strict';
 
+'require baseclass';
 'require rpc';
 
 function declare(method, params) {
@@ -10,7 +11,7 @@ function declare(method, params) {
 	});
 }
 
-return {
+return baseclass.extend({
 	status: declare('getStatus'),
 	devices: declare('getDevices'),
 	ports: declare('getPorts'),
@@ -19,5 +20,13 @@ return {
 	bridges: declare('getBridges'),
 	vlans: declare('getVlans', [ 'device' ]),
 	statistics: declare('getStatistics', [ 'ports' ]),
-	live: declare('getLive')
-};
+	live: declare('getLive'),
+
+	validateConfig: declare('validateConfig',
+		[ 'action', 'name', 'ports', 'vlan_filtering', 'stp' ]),
+	backupConfig: declare('backupConfig'),
+	applyConfig: declare('applyConfig',
+		[ 'action', 'name', 'ports', 'vlan_filtering', 'stp', 'timeout' ]),
+	confirmConfig: declare('confirmConfig', [ 'token' ]),
+	rollbackConfig: declare('rollbackConfig', [ 'token' ])
+});

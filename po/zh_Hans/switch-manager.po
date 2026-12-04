@@ -4,7 +4,7 @@
 #
 msgid ""
 msgstr ""
-"Project-Id-Version: luci-app-switch-manager 0.2.0\n"
+"Project-Id-Version: luci-app-switch-manager 0.3.0\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-12-04 00:00+0000\n"
 "PO-Revision-Date: 2026-12-04 00:00+0000\n"
@@ -210,3 +210,66 @@ msgstr "未检测到物理端口"
 
 msgid "No DSA switch ports were found on this device."
 msgstr "在此设备上未找到 DSA 交换机端口。"
+
+msgid "Add bridge"
+msgstr "添加网桥"
+
+msgid "Apply changes"
+msgstr "应用更改"
+
+msgid "Bridge Management"
+msgstr "网桥管理"
+
+msgid "Bridge name"
+msgstr "网桥名称"
+
+msgid "Bridge name is required."
+msgstr "网桥名称为必填项。"
+
+msgid "Configuration error"
+msgstr "配置错误"
+
+msgid "Confirm"
+msgstr "确认"
+
+msgid "Create a bridge to group ports and manage VLANs."
+msgstr "创建网桥以组合端口并管理 VLAN。"
+
+msgid "Delete"
+msgstr "删除"
+
+msgid "Delete bridge %s?"
+msgstr "删除网桥 %s？"
+
+msgid "Edit"
+msgstr "编辑"
+
+msgid "Edit bridge"
+msgstr "编辑网桥"
+
+msgid "Management bridge"
+msgstr "管理网桥"
+
+msgid "No bridges configured"
+msgstr "未配置网桥"
+
+msgid "Rollback"
+msgstr "回滚"
+
+msgid "Select at least one port."
+msgstr "请至少选择一个端口。"
+
+msgid "The bridge will be removed and its ports released."
+msgstr "网桥将被删除，其端口将被释放。"
+
+msgid "The rollback timer has expired. Refresh to see the current state."
+msgstr "回滚计时器已到期。请刷新以查看当前状态。"
+
+msgid "This configuration change is pending confirmation. It will be rolled back automatically in %s seconds."
+msgstr "此配置更改正在等待确认。将在 %s 秒后自动回滚。"
+
+msgid "Unable to load bridge information."
+msgstr "无法加载网桥信息。"
+
+msgid "Cancel"
+msgstr "取消"
