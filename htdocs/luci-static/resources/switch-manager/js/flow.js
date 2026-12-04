@@ -21,6 +21,7 @@ return baseclass.extend({
 		var ports = payload.ports || [];
 		var vlanFiltering = payload.vlan_filtering === true;
 		var stp = payload.stp === true;
+		var igmpSnooping = payload.igmp_snooping === true;
 		var device = payload.device || '';
 		var members = payload.members || '';
 
@@ -35,14 +36,14 @@ return baseclass.extend({
 
 		var self = this;
 
-		return api.validateConfig(action, name, ports, vlanFiltering, stp, device, members)
+		return api.validateConfig(action, name, ports, vlanFiltering, stp, igmpSnooping, device, members)
 			.then(function(reply) {
 				if (!reply || reply.status !== 'ok' || !reply.data || reply.data.ok !== true) {
 					fail.call(self, reply);
 					return;
 				}
 
-				return api.applyConfig(action, name, ports, vlanFiltering, stp, device, members, 120)
+				return api.applyConfig(action, name, ports, vlanFiltering, stp, igmpSnooping, device, members, 120)
 					.then(function(applied) {
 						if (!applied || applied.status !== 'ok' || !applied.data || applied.data.ok !== true) {
 							fail.call(self, applied);

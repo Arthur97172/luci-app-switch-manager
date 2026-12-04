@@ -70,6 +70,13 @@ function detailView(details) {
 		].concat(kv(_('Supported link modes'), modeList(details.supportedModes)))
 		 .concat(kv(_('Advertised link modes'), modeList(details.advertisedModes)))));
 
+	var eee = details.eee || {};
+
+	children.push(detailSection(_('Energy-efficient Ethernet'), [
+		].concat(kv(_('EEE'), eee.supported === true
+			? (eee.enabled ? _('Enabled') : _('Disabled'))
+			: (eee.supported === false ? _('Unsupported') : null)))));
+
 	var counters = details.statistics || {};
 
 	children.push(detailSection(_('Statistics'), [

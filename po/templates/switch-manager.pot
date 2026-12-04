@@ -4,7 +4,7 @@
 #
 msgid ""
 msgstr ""
-"Project-Id-Version: luci-app-switch-manager 0.5.0\n"
+"Project-Id-Version: luci-app-switch-manager 0.6.0\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-12-04 00:00+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
@@ -388,4 +388,58 @@ msgid "No interfaces to monitor"
 msgstr ""
 
 msgid "Create a bridge or connect a switch port."
+msgstr ""
+
+msgid "Port Isolation"
+msgstr ""
+
+msgid "Port isolation"
+msgstr ""
+
+msgid "Isolated"
+msgstr ""
+
+msgid "Not isolated"
+msgstr ""
+
+msgid "Linux bridge isolation"
+msgstr ""
+
+msgid "Isolated ports can reach the bridge uplink but cannot exchange traffic with each other. Isolation is applied by the Linux bridge; the switch driver may accelerate it, but this application does not claim a hardware offload."
+msgstr ""
+
+msgid "Port isolation is not available"
+msgstr ""
+
+msgid "The Linux bridge did not report an isolation attribute for the ports of this bridge. No controls are offered."
+msgstr ""
+
+msgid "Apply isolation changes?"
+msgstr ""
+
+msgid "The port isolation settings of %s will be replaced."
+msgstr ""
+
+msgid "Unavailable"
+msgstr ""
+
+msgid "Unable to load isolation information."
+msgstr ""
+
+msgid "Create a bridge to manage port isolation."
+msgstr ""
+
+msgid "IGMP snooping"
+msgstr ""
+
+msgid "This bridge carries the management interface. Isolation changes may interrupt this session and will roll back automatically if they are not confirmed."
+msgstr ""
+
+msgid "Energy-efficient Ethernet"
+msgstr ""
+
+msgid "EEE"
+msgstr ""
+
+msgid "Unsupported"
 msgstr ""

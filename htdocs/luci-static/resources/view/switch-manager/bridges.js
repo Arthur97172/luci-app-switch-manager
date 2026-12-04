@@ -74,7 +74,9 @@ function bridgeCard(bridge, portList, reload) {
 			badge(_('VLAN filtering') + ': ' + enabledLabel(bridge.vlanFiltering),
 				bridge.vlanFiltering ? 'ok' : 'muted'),
 			badge(_('STP') + ': ' + enabledLabel(bridge.stp && bridge.stp.enabled),
-				bridge.stp && bridge.stp.enabled ? 'ok' : 'muted')
+				bridge.stp && bridge.stp.enabled ? 'ok' : 'muted'),
+			badge(_('IGMP snooping') + ': ' + enabledLabel(bridge.igmpSnooping),
+				bridge.igmpSnooping ? 'ok' : 'muted')
 		])
 	];
 
@@ -145,6 +147,11 @@ function openEditor(bridge, portList, reload) {
 		'type': 'checkbox',
 		'checked': bridge && bridge.stp && bridge.stp.enabled ? '' : null
 	});
+	var igmpBox = E('input', {
+		'type': 'checkbox',
+		'checked': bridge && bridge.igmpSnooping ? '' : null,
+		'disabled': bridge && bridge.igmpSnooping === null ? '' : null
+	});
 
 	var errorNode = E('div', { 'class': 'sm-dialog-error', 'style': 'display: none' }, '');
 	var applyButton = E('button', {
@@ -169,7 +176,8 @@ function openEditor(bridge, portList, reload) {
 		]),
 		E('div', { 'class': 'sm-field' }, [
 			E('label', { 'class': 'sm-check' }, [ vlanBox, E('span', {}, _('VLAN filtering')) ]),
-			E('label', { 'class': 'sm-check' }, [ stpBox, E('span', {}, _('STP')) ])
+			E('label', { 'class': 'sm-check' }, [ stpBox, E('span', {}, _('STP')) ]),
+			E('label', { 'class': 'sm-check' }, [ igmpBox, E('span', {}, _('IGMP snooping')) ])
 		]),
 		errorNode
 	];
@@ -200,7 +208,8 @@ function openEditor(bridge, portList, reload) {
 			name: name,
 			ports: ports,
 			vlan_filtering: vlanBox.checked,
-			stp: stpBox.checked
+			stp: stpBox.checked,
+			igmp_snooping: igmpBox.checked
 		}, function() { handle.close(); }, errorNode, [ applyButton, cancelButton ]);
 	}
 

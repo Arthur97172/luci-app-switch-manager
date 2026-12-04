@@ -28,6 +28,7 @@ const BRIDGE_RE = /^br-[A-Za-z0-9_.-]{1,12}$/;
 const TOKEN_RE = /^[A-Fa-f0-9-]{16,64}$/;
 const MAX_VLANS = 128;
 const MAX_MEMBERS_LENGTH = 32768;
+const MAX_ISOLATION_PORTS = 32;
 
 function write_file(path, text, mode) {
 	if (fs.writefile(path, text) == null)
@@ -219,7 +220,8 @@ function plan_bridge(request) {
 			return { error: [ 'bridge.in_use', 'Bridge is still used by a network interface',
 				{ bridge: name, interfaces: users } ] };
 
-		return { plan: { action: action, name: name, ports: [], vlan_filtering: false, stp: false } };
+		return { plan: { action: action, name: name, ports: [], vlan_filtering: false,
+			stp: false, igmp_snooping: false } };
 	}
 
 	let ports = request?.ports;
@@ -270,7 +272,8 @@ function plan_bridge(request) {
 			name: name,
 			ports: clean,
 			vlan_filtering: request?.vlan_filtering === true,
-			stp: request?.stp === true
+			stp: request?.stp === true,
+			igmp_snooping: request?.igmp_snooping === true
 		}
 	};
 }
@@ -398,6 +401,72 @@ function plan_vlan(request) {
 	};
 }
 
+function plan_isolation(request) {
+	let device = request?.device;
+
+	if (request?.action != 'isolation.sync')
+		return { error: [ 'config.invalid_action', 'Unknown configuration action' ] };
+
+	if (!util.ifname_valid(device))
+		return { error: [ 'bridge.invalid_name', 'Invalid bridge name', { bridge: device } ] };
+
+	let bridge = bridges.find(device);
+
+	if (bridge == null)
+		return { error: [ 'bridge.not_found', 'Bridge not found', { bridge: device } ] };
+
+	let raw = request?.members;
+
+	if (type(raw) != 'string' || length(raw) > 4096)
+		return { error: [ 'isolation.invalid_members', 'Invalid isolation data' ] };
+
+	let doc;
+
+	try {
+		doc = json(raw);
+	}
+	catch (e) {
+		return { error: [ 'isolation.invalid_members', 'Invalid isolation data' ] };
+	}
+
+	if (type(doc) != 'array' || length(doc) > MAX_ISOLATION_PORTS)
+		return { error: [ 'isolation.invalid_members', 'Invalid isolation data' ] };
+
+	let allowed = {};
+
+	for (let port in bridge.ports)
+		allowed[port] = true;
+
+	let seen = {};
+	let clean = [];
+
+	for (let entry in doc) {
+		let name = entry?.name;
+
+		if (!util.ifname_valid(name))
+			return { error: [ 'port.invalid', 'Invalid interface name', { port: name } ] };
+
+		if (allowed[name] !== true)
+			return { error: [ 'vlan.port_not_member', 'Port is not a member of this bridge',
+				{ port: name, bridge: device } ] };
+
+		if (seen[name])
+			return { error: [ 'isolation.duplicate_port', 'Duplicate port', { port: name } ] };
+
+		seen[name] = true;
+		push(clean, { name: name, isolated: entry?.isolated === true });
+	}
+
+	return {
+		plan: {
+			action: 'isolation.sync',
+			device: device,
+			ports: clean,
+			management: bridge.management === true
+		}
+	};
+}
+
 function apply_plan(plan) {
 	let cursor = uci.cursor();
 
@@ -444,6 +513,37 @@ function apply_plan(plan) {
 		return cursor.commit('network');
 	}
 
+	if (plan.action == 'isolation.sync') {
+		cursor.foreach('network', 'device', function() { });
+
+		// Only plain port device sections are used. Sections with a type
+		// (bridge, 8021q, ...) describe other netdevs and must not be touched.
+		let sections = {};
+
+		cursor.foreach('network', 'device', function(section) {
+			if (section.name == null || (section.type != null && section.type != ''))
+				return;
+
+			sections[section.name] = section['.name'];
+		});
+
+		for (let member in plan.ports) {
+			let sid = sections[member.name];
+
+			if (sid == null) {
+				sid = cursor.add('network', 'device');
+				cursor.set('network', sid, 'name', member.name);
+			}
+
+			if (member.isolated)
+				cursor.set('network', sid, 'isolate', '1');
+			else
+				cursor.delete('network', sid, 'isolate');
+		}
+
+		return cursor.commit('network');
+	}
+
 	if (plan.action == 'bridge.delete') {
 		for (let sid in bridge_vlan_sections(plan.name))
 			cursor.delete('network', sid);
@@ -484,6 +584,11 @@ function apply_plan(plan) {
 		cursor.set('network', sid, 'stp', '1');
 	else
 		cursor.delete('network', sid, 'stp');
+
+	if (plan.igmp_snooping)
+		cursor.set('network', sid, 'igmp_snooping', '1');
+	else
+		cursor.delete('network', sid, 'igmp_snooping');
 
 	ensure_managed_interface(cursor, plan.name);
 
@@ -547,7 +652,10 @@ export function backup_manual() {
 export function validate(request) {
 	let action = request?.action;
 	let is_vlan = type(action) == 'string' && match(action, /^vlan\./) != null;
-	let result = is_vlan ? plan_vlan(request) : plan_bridge(request);
+	let is_isolation = action == 'isolation.sync';
+	let result = is_vlan ? plan_vlan(request)
+		: is_isolation ? plan_isolation(request)
+		: plan_bridge(request);
 
 	if (result.error != null)
 		return { ok: false, code: result.error[0], message: result.error[1], params: result.error[2] };

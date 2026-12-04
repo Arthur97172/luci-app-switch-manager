@@ -4,9 +4,9 @@
 
 面向 OpenWrt 的 Linux DSA 交换机管理界面，采用 LuCI JavaScript 前端与 ucode 后端，直接构建在 OpenWrt 原生的 DSA、Linux 网桥、netifd、UCI 和 ubus/rpcd 之上，不引入独立的网络配置体系。
 
-页面位于 **网络 → 交换机管理**（概览，`admin/network/switch-manager`）、**网络 → 端口管理**（`admin/network/switch-manager-ports`）、**网络 → 网桥管理**（`admin/network/switch-manager-bridges`）、**网络 → VLAN 管理**（`admin/network/switch-manager-vlans`）与 **网络 → 流量统计**（`admin/network/switch-manager-statistics`）。
+页面位于 **网络 → 交换机管理**（概览，`admin/network/switch-manager`）、**网络 → 端口管理**（`admin/network/switch-manager-ports`）、**网络 → 网桥管理**（`admin/network/switch-manager-bridges`）、**网络 → VLAN 管理**（`admin/network/switch-manager-vlans`）、**网络 → 流量统计**（`admin/network/switch-manager-statistics`）与 **网络 → 端口隔离**（`admin/network/switch-manager-isolation`）。
 
-> **当前状态：** 0.5.0 提供设备发现、概览、端口管理、网桥管理、VLAN 管理与流量统计。VLAN 页面以矩阵方式编辑端口成员，支持带标签、不带标签（PVID）和不参与；流量统计页面每 2 秒读取内核 64 位计数，计算 RX/TX 速率并绘制趋势。所有配置变更先校验、备份，再通过服务端计时器等待确认，超时自动回滚。已在 OpenWrt 25.12 上完成安装、RPC、页面与移动端浏览器流程验证（使用 `dummy0` 测试网桥）；真实 DSA 交换机上的端口与 VLAN 行为仍需设备验证。
+> **当前状态：** 0.6.0 提供设备发现、概览、端口管理、网桥管理、VLAN 管理、流量统计与端口隔离。VLAN 页面以矩阵方式编辑端口成员，支持带标签、不带标签（PVID）和不参与；流量统计页面每 2 秒读取内核 64 位计数，计算 RX/TX 速率并绘制趋势；端口隔离页面切换 Linux 网桥端口隔离，并明确说明不声称提供硬件卸载；网桥表单支持 STP 与 IGMP 监听。所有配置变更先校验、备份，再通过服务端计时器等待确认，超时自动回滚。已在 OpenWrt 25.12 上完成安装、RPC、页面与移动端浏览器流程验证（使用 `dummy0` 测试网桥）；真实 DSA 交换机上的端口与 VLAN 行为仍需设备验证。
 
 ## 安装
 
@@ -57,16 +57,17 @@ make package/luci-app-switch-manager/compile V=s
 - **设备发现**：综合 `/sys/class/net`、DSA sysfs 属性、网桥、驱动与 PHY 信息识别物理端口，区分 DSA 用户端口、CPU/conduit 口、网桥、VLAN、无线与虚拟接口。
 - **能力检测**：按通用 DSA、Linux 网桥、PHY、ethtool 等能力提供者分别报告支持情况；缺省工具不会导致页面崩溃。
 - **概览**：交换机数量、已连接/总端口数、网桥数、VLAN 数、设备驱动与型号、端口链路/速率/双工/所属网桥、网桥的 VLAN 过滤与 STP 状态及成员。
-- **端口管理**：逐个物理端口展示链路、速率、双工、自动协商、MTU、所属网桥与 VLAN；展开详情可查看 PHY 地址/驱动/ID、支持及通告的链路模式，以及 64 位 RX/TX 字节、包、错误和丢包计数。
-- **网桥管理**：列出运行中的网桥及成员，创建、修改和删除网桥，配置端口成员、VLAN 过滤和 STP；承载管理地址的网桥受保护，不能在此修改或删除。移动端使用底部抽屉表单。
+- **端口管理**：逐个物理端口展示链路、速率、双工、自动协商、MTU、所属网桥与 VLAN；展开详情可查看 PHY 地址/驱动/ID、支持及通告的链路模式、EEE 状态（只读；驱动不支持时显示为不支持），以及 64 位 RX/TX 字节、包、错误和丢包计数。
+- **网桥管理**：列出运行中的网桥及成员，创建、修改和删除网桥，配置端口成员、VLAN 过滤、STP 和 IGMP 监听；承载管理地址的网桥受保护，不能在此修改或删除。移动端使用底部抽屉表单。
 - **VLAN 管理**：以矩阵编辑各端口的 VLAN 成员关系，区分带标签、不带标签（PVID）和不参与；支持新增、修改、删除 VLAN，校验 VLAN ID 范围、端口归属和 PVID 唯一性。承载管理地址的网桥会显示断开风险提示，变更仍受服务端回滚保护。移动端矩阵支持横向滚动，并固定表头与 VLAN 列。
+- **端口隔离**：通过普通 `config device` 段的 `option isolate` 切换网桥端口的 `brport/isolated`，由 netifd 原生持久化。页面明确说明这是 Linux 网桥隔离，不声称硬件卸载；由于内核网桥只实现 STP，RSTP 报告为不可用。承载管理地址的网桥会显示断开风险提示。
 - **流量统计**：每 2 秒读取各接口的 64 位 RX/TX 字节、包、错误和丢包计数，按计数差与经过时间计算实时速率，并用趋势图显示最近两分钟的变化；页面不可见时暂停轮询，计数器重置或接口消失时不会产生错误速率。没有物理端口的设备会改为显示网桥成员接口，并明确说明。
 - **配置安全**：应用前完整校验；写入前备份 `/etc/config/network`；变更通过 UCI 提交并由 netifd 生效；服务端独立计时器等待确认，浏览器断开或超时后自动恢复原配置；未确认期间拒绝再次应用。
 - **非 DSA 设备**：明确提示没有检测到 Linux DSA 交换机，并继续展示以太网接口与网桥信息，不把普通以太网口伪装成交换机端口。
-- **RPC**：只读方法 `getStatus`、`getDevices`、`getPorts`、`getPortDetails`、`getCapabilities`、`getBridges`、`getVlans`、`getStatistics`、`getLive`；配置方法 `validateConfig`、`backupConfig`、`applyConfig`、`confirmConfig`、`rollbackConfig`，读写权限在 rpcd ACL 中分离。
+- **RPC**：只读方法 `getStatus`、`getDevices`、`getPorts`、`getPortDetails`、`getCapabilities`、`getBridges`、`getVlans`、`getIsolation`、`getStatistics`、`getLive`；配置方法 `validateConfig`、`backupConfig`、`applyConfig`、`confirmConfig`、`rollbackConfig`，读写权限在 rpcd ACL 中分离。
 - **界面**：自动跟随 LuCI 的浅色/深色主题与语言；移动优先布局，窄屏卡片自动单列。
 
-规划中：端口隔离、STP/IGMP Snooping/EEE 等可选能力。
+规划中：EEE 写控制（当前仅只读检测）、RSTP（需要独立守护进程）以及驱动相关的扩展能力。
 
 ## 兼容性
 
@@ -99,6 +100,7 @@ luci-app-switch-manager/
 │   ├── view/switch-manager/bridges.js
 │   ├── view/switch-manager/vlans.js
 │   ├── view/switch-manager/statistics.js
+│   ├── view/switch-manager/isolation.js
 │   └── switch-manager/
 │       ├── js/api.js
 │       ├── js/helpers.js

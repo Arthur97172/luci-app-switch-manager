@@ -57,5 +57,17 @@
 		"depends": {
 			"acl": [ "luci-app-switch-manager" ]
 		}
+	},
+
+	"admin/network/switch-manager-isolation": {
+		"title": "Port Isolation",
+		"order": 65,
+		"action": {
+			"type": "view",
+			"path": "switch-manager/isolation"
+		},
+		"depends": {
+			"acl": [ "luci-app-switch-manager" ]
+		}
 	}
 }

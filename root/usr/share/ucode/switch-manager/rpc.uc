@@ -10,12 +10,13 @@ import * as discovery from 'switch-manager.discovery';
 import * as ports from 'switch-manager.ports';
 import * as bridges from 'switch-manager.bridges';
 import * as vlans from 'switch-manager.vlans';
+import * as isolation from 'switch-manager.isolation';
 import * as statistics from 'switch-manager.statistics';
 import * as capabilities from 'switch-manager.capabilities';
 import * as config from 'switch-manager.config';
 
 const API_VERSION = 1;
-const BACKEND_VERSION = '0.5.0';
+const BACKEND_VERSION = '0.6.0';
 
 function ok(data) {
 	return { status: 'ok', api: API_VERSION, data: data };
@@ -251,6 +252,22 @@ const methods = {
 		}
 	},
 
+	getIsolation: {
+		args: { device: '' },
+		call: function(request) {
+			return call(function() {
+				let device = request.args?.device;
+
+				if (device != null && device != '' && !util.ifname_valid(device))
+					return fail('bridge.invalid', 'Invalid bridge name', { device: device });
+
+				let filter = (device != null && device != '') ? device : null;
+
+				return { devices: isolation.list(filter) };
+			});
+		}
+	},
+
 	getStatistics: {
 		args: { ports: [] },
 		call: function(request) {
@@ -275,7 +292,7 @@ const methods = {
 
 	validateConfig: {
 		args: { action: '', name: '', ports: [], vlan_filtering: false, stp: false,
-			device: '', members: '' },
+			igmp_snooping: false, device: '', members: '' },
 		call: function(request) {
 			return call(function() {
 				return config_result(config.validate(request.args ?? {}));
@@ -293,7 +310,7 @@ const methods = {
 
 	applyConfig: {
 		args: { action: '', name: '', ports: [], vlan_filtering: false, stp: false,
-			device: '', members: '', timeout: 120 },
+			igmp_snooping: false, device: '', members: '', timeout: 120 },
 		call: function(request) {
 			return call(function() {
 				return config_result(config.apply(request.args ?? {}, request.args?.timeout));

@@ -4,7 +4,7 @@
 #
 msgid ""
 msgstr ""
-"Project-Id-Version: luci-app-switch-manager 0.5.0\n"
+"Project-Id-Version: luci-app-switch-manager 0.6.0\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-12-04 00:00+0000\n"
 "PO-Revision-Date: 2026-12-04 00:00+0000\n"
@@ -385,3 +385,57 @@ msgstr "没有可监控的接口"
 
 msgid "Create a bridge or connect a switch port."
 msgstr "创建网桥或连接交换机端口。"
+
+msgid "Port Isolation"
+msgstr "端口隔离"
+
+msgid "Port isolation"
+msgstr "端口隔离"
+
+msgid "Isolated"
+msgstr "已隔离"
+
+msgid "Not isolated"
+msgstr "未隔离"
+
+msgid "Linux bridge isolation"
+msgstr "Linux 网桥隔离"
+
+msgid "Isolated ports can reach the bridge uplink but cannot exchange traffic with each other. Isolation is applied by the Linux bridge; the switch driver may accelerate it, but this application does not claim a hardware offload."
+msgstr "已隔离的端口可以访问网桥上行链路，但彼此之间不能交换流量。隔离由 Linux 网桥实施；交换机驱动可能会进行加速，但本应用不声称提供硬件卸载。"
+
+msgid "Port isolation is not available"
+msgstr "端口隔离不可用"
+
+msgid "The Linux bridge did not report an isolation attribute for the ports of this bridge. No controls are offered."
+msgstr "Linux 网桥未报告该网桥端口的隔离属性，因此不提供控制项。"
+
+msgid "Apply isolation changes?"
+msgstr "应用端口隔离更改？"
+
+msgid "The port isolation settings of %s will be replaced."
+msgstr "将替换 %s 的端口隔离设置。"
+
+msgid "Unavailable"
+msgstr "不可用"
+
+msgid "Unable to load isolation information."
+msgstr "无法加载隔离信息。"
+
+msgid "Create a bridge to manage port isolation."
+msgstr "创建网桥以管理端口隔离。"
+
+msgid "IGMP snooping"
+msgstr "IGMP 监听"
+
+msgid "This bridge carries the management interface. Isolation changes may interrupt this session and will roll back automatically if they are not confirmed."
+msgstr "该网桥承载管理接口。端口隔离更改可能会中断当前会话；如果未确认，将自动回滚。"
+
+msgid "Energy-efficient Ethernet"
+msgstr "节能以太网"
+
+msgid "EEE"
+msgstr "EEE"
+
+msgid "Unsupported"
+msgstr "不支持"

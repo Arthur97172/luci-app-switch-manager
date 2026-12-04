@@ -4,7 +4,7 @@
 #
 msgid ""
 msgstr ""
-"Project-Id-Version: luci-app-switch-manager 0.5.0\n"
+"Project-Id-Version: luci-app-switch-manager 0.6.0\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-12-04 00:00+0000\n"
 "PO-Revision-Date: 2026-12-04 00:00+0000\n"
@@ -386,3 +386,57 @@ msgstr "No interfaces to monitor"
 
 msgid "Create a bridge or connect a switch port."
 msgstr "Create a bridge or connect a switch port."
+
+msgid "Port Isolation"
+msgstr "Port Isolation"
+
+msgid "Port isolation"
+msgstr "Port isolation"
+
+msgid "Isolated"
+msgstr "Isolated"
+
+msgid "Not isolated"
+msgstr "Not isolated"
+
+msgid "Linux bridge isolation"
+msgstr "Linux bridge isolation"
+
+msgid "Isolated ports can reach the bridge uplink but cannot exchange traffic with each other. Isolation is applied by the Linux bridge; the switch driver may accelerate it, but this application does not claim a hardware offload."
+msgstr "Isolated ports can reach the bridge uplink but cannot exchange traffic with each other. Isolation is applied by the Linux bridge; the switch driver may accelerate it, but this application does not claim a hardware offload."
+
+msgid "Port isolation is not available"
+msgstr "Port isolation is not available"
+
+msgid "The Linux bridge did not report an isolation attribute for the ports of this bridge. No controls are offered."
+msgstr "The Linux bridge did not report an isolation attribute for the ports of this bridge. No controls are offered."
+
+msgid "Apply isolation changes?"
+msgstr "Apply isolation changes?"
+
+msgid "The port isolation settings of %s will be replaced."
+msgstr "The port isolation settings of %s will be replaced."
+
+msgid "Unavailable"
+msgstr "Unavailable"
+
+msgid "Unable to load isolation information."
+msgstr "Unable to load isolation information."
+
+msgid "Create a bridge to manage port isolation."
+msgstr "Create a bridge to manage port isolation."
+
+msgid "IGMP snooping"
+msgstr "IGMP snooping"
+
+msgid "This bridge carries the management interface. Isolation changes may interrupt this session and will roll back automatically if they are not confirmed."
+msgstr "This bridge carries the management interface. Isolation changes may interrupt this session and will roll back automatically if they are not confirmed."
+
+msgid "Energy-efficient Ethernet"
+msgstr "Energy-efficient Ethernet"
+
+msgid "EEE"
+msgstr "EEE"
+
+msgid "Unsupported"
+msgstr "Unsupported"

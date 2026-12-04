@@ -910,3 +910,39 @@
 	font-variant-numeric: tabular-nums;
 	overflow-wrap: anywhere;
 }
+
+/* Port isolation -------------------------------------------------------- */
+
+.sm-isolation-list {
+	display: flex;
+	flex-direction: column;
+	gap: 4px;
+	margin-top: 10px;
+}
+
+.sm-isolation-row {
+	display: flex;
+	align-items: center;
+	gap: 10px;
+	min-height: 44px;
+	padding: 6px 8px;
+	border: 1px solid var(--sm-border);
+	border-radius: var(--sm-radius-sm);
+	font-size: 0.85rem;
+}
+
+.sm-isolation-row input {
+	flex: none;
+	width: 18px;
+	height: 18px;
+}
+
+.sm-isolation-name {
+	flex: 1 1 auto;
+	min-width: 0;
+	overflow-wrap: anywhere;
+}
+
+.sm-isolation-name .sm-muted {
+	font-weight: 400;
+}

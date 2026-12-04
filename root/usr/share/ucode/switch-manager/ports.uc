@@ -5,6 +5,7 @@
 // and by their bridge.
 
 import * as ubus from 'ubus';
+import * as fs from 'fs';
 import * as util from 'switch-manager.util';
 import * as links from 'switch-manager.links';
 import * as discovery from 'switch-manager.discovery';
@@ -12,6 +13,40 @@ import * as vlans from 'switch-manager.vlans';
 import * as statistics from 'switch-manager.statistics';
 
 let bus = null;
+let ethtool_available = null;
+
+function has_ethtool() {
+	if (ethtool_available == null)
+		ethtool_available = util.command_exists('ethtool');
+
+	return ethtool_available;
+}
+
+// Read-only EEE probe. The interface name is validated before it reaches the
+// fixed command line, and the command only reads driver state.
+function eee_info(name) {
+	if (!util.ifname_valid(name) || !has_ethtool())
+		return { supported: null, enabled: null, evidence: 'ethtool unavailable' };
+
+	let p = fs.popen(sprintf('ethtool --show-eee %s 2>/dev/null', name), 'r');
+
+	if (p == null)
+		return { supported: null, enabled: null, evidence: 'ethtool failed' };
+
+	let out = p.read('all') ?? '';
+
+	p.close();
+
+	if (match(out, /EEE status: not supported/) != null)
+		return { supported: false, enabled: null, evidence: 'ethtool:not supported' };
+
+	let m = match(out, /EEE status: (enabled|disabled)/);
+
+	if (m != null)
+		return { supported: true, enabled: m[1] == 'enabled', evidence: 'ethtool:EEE status' };
+
+	return { supported: null, enabled: null, evidence: 'ethtool:no EEE data' };
+}
 
 function connect() {
 	if (bus == null) {
@@ -163,7 +198,7 @@ export function details(name) {
 	};
 	port.supportedModes = status['link-supported'] ?? null;
 	port.advertisedModes = status['link-advertising'] ?? null;
-	port.eee = { supported: null, enabled: null, evidence: 'not probed' };
+	port.eee = eee_info(name);
 	port.features = null;
 	port.statistics = counters;
 

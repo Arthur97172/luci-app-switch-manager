@@ -19,14 +19,15 @@ return baseclass.extend({
 	capabilities: declare('getCapabilities'),
 	bridges: declare('getBridges'),
 	vlans: declare('getVlans', [ 'device' ]),
+	isolation: declare('getIsolation', [ 'device' ]),
 	statistics: declare('getStatistics', [ 'ports' ]),
 	live: declare('getLive'),
 
 	validateConfig: declare('validateConfig',
-		[ 'action', 'name', 'ports', 'vlan_filtering', 'stp', 'device', 'members' ]),
+		[ 'action', 'name', 'ports', 'vlan_filtering', 'stp', 'igmp_snooping', 'device', 'members' ]),
 	backupConfig: declare('backupConfig'),
 	applyConfig: declare('applyConfig',
-		[ 'action', 'name', 'ports', 'vlan_filtering', 'stp', 'device', 'members', 'timeout' ]),
+		[ 'action', 'name', 'ports', 'vlan_filtering', 'stp', 'igmp_snooping', 'device', 'members', 'timeout' ]),
 	confirmConfig: declare('confirmConfig', [ 'token' ]),
 	rollbackConfig: declare('rollbackConfig', [ 'token' ])
 });

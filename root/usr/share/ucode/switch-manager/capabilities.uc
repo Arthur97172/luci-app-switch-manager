@@ -23,6 +23,12 @@ export function global() {
 	let first = length(bridge_list) > 0 ? bridge_list[0] : null;
 	let devices = discovery.devices();
 	let linkinfo = first != null ? links.by_name(first.name)?.linkinfo?.info_data : null;
+	let isolation_supported = false;
+
+	for (let bridge in bridge_list)
+		for (let port in bridge.ports)
+			if (util.stat_is_file(`${util.SYS_NET}/${port}/brport/isolated`))
+				isolation_supported = true;
 
 	let out = {
 		dsa: devices.length > 0
@@ -34,11 +40,15 @@ export function global() {
 		stp: (linkinfo?.stp_state != null)
 			? feature('supported', 'high', 'ip:linkinfo.stp_state', 'ip')
 			: feature('unknown', 'low', 'no bridge', null),
-		rstp: feature('unknown', 'low', 'not probed', null),
+		// The kernel bridge implements 802.1D STP, not RSTP; RSTP would need
+		// an external daemon, which this application does not manage.
+		rstp: feature('unsupported', 'high', 'kernel bridge: STP only', 'bridge'),
 		igmpSnooping: (linkinfo?.mcast_snooping != null)
 			? feature('supported', 'high', 'ip:linkinfo.mcast_snooping', 'ip')
 			: feature('unknown', 'low', 'no bridge', null),
-		portIsolation: feature('unknown', 'low', 'not probed', null)
+		portIsolation: isolation_supported
+			? feature('supported', 'high', 'sysfs:brport/isolated', 'bridge')
+			: feature('unknown', 'low', 'no bridge port', null)
 	};
 
 	return out;
