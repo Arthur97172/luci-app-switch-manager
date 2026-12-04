@@ -4,7 +4,7 @@
 #
 msgid ""
 msgstr ""
-"Project-Id-Version: luci-app-switch-manager 0.4.0\n"
+"Project-Id-Version: luci-app-switch-manager 0.5.0\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-12-04 00:00+0000\n"
 "PO-Revision-Date: 2026-12-04 00:00+0000\n"
@@ -352,3 +352,36 @@ msgstr "无法加载 VLAN 信息。"
 
 msgid "No bridge ports detected."
 msgstr "未检测到网桥端口。"
+
+msgid "Traffic Statistics"
+msgstr "流量统计"
+
+msgid "RX rate"
+msgstr "RX 速率"
+
+msgid "TX rate"
+msgstr "TX 速率"
+
+msgid "RX traffic"
+msgstr "RX 流量"
+
+msgid "TX traffic"
+msgstr "TX 流量"
+
+msgid "Rates update every 2 seconds. Statistics are read-only."
+msgstr "速率每 2 秒更新。统计信息为只读。"
+
+msgid "Showing bridge member interfaces instead. Rates and counters come from the kernel."
+msgstr "改为显示网桥成员接口。速率和计数来自内核。"
+
+msgid "Unable to load traffic statistics."
+msgstr "无法加载流量统计。"
+
+msgid "Unable to refresh statistics."
+msgstr "无法刷新统计信息。"
+
+msgid "No interfaces to monitor"
+msgstr "没有可监控的接口"
+
+msgid "Create a bridge or connect a switch port."
+msgstr "创建网桥或连接交换机端口。"

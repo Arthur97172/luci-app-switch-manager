@@ -4,9 +4,9 @@
 
 A Linux DSA switch management interface for OpenWrt, with a LuCI JavaScript frontend and a ucode backend. It builds directly on OpenWrt's native DSA, Linux bridge, netifd, UCI and ubus/rpcd mechanisms and does not introduce a separate network configuration system.
 
-The pages live under **Network → Switch Manager** (overview, `admin/network/switch-manager`), **Network → Port Management** (`admin/network/switch-manager-ports`), **Network → Bridge Management** (`admin/network/switch-manager-bridges`) and **Network → VLAN Management** (`admin/network/switch-manager-vlans`).
+The pages live under **Network → Switch Manager** (overview, `admin/network/switch-manager`), **Network → Port Management** (`admin/network/switch-manager-ports`), **Network → Bridge Management** (`admin/network/switch-manager-bridges`), **Network → VLAN Management** (`admin/network/switch-manager-vlans`) and **Network → Traffic Statistics** (`admin/network/switch-manager-statistics`).
 
-> **Current status:** 0.4.0 provides device discovery, an overview, port management, bridge management and VLAN management. The VLAN page edits port membership in a matrix with tagged, untagged (PVID) and excluded states, and creates, updates and deletes VLANs. Every change is validated and backed up, then confirmed through a server-side timer that rolls it back automatically if confirmation does not arrive. Installed and verified on OpenWrt 25.12 through RPC, page routes and a mobile browser flow (using a `dummy0` test bridge); ports and VLAN behaviour on real DSA hardware still need device testing.
+> **Current status:** 0.5.0 provides device discovery, an overview, port management, bridge management, VLAN management and traffic statistics. The VLAN page edits port membership in a matrix with tagged, untagged (PVID) and excluded states. The statistics page reads 64-bit kernel counters every 2 seconds, derives RX/TX rates and draws a trend. Every configuration change is validated and backed up, then confirmed through a server-side timer that rolls it back automatically if confirmation does not arrive. Installed and verified on OpenWrt 25.12 through RPC, page routes and a mobile browser flow (using a `dummy0` test bridge); ports and VLAN behaviour on real DSA hardware still need device testing.
 
 ## Installation
 
@@ -58,12 +58,13 @@ The package is written to `bin/packages/<arch>/base/`.
 - **Port management**: shows link, speed, duplex, auto-negotiation, MTU, bridge and VLANs for each physical port. Expanding a port reveals its PHY address/driver/ID, supported and advertised link modes, and 64-bit RX/TX byte, packet, error and drop counters.
 - **Bridge management**: lists runtime bridges and their members, and creates, updates and deletes bridges with port members, VLAN filtering and STP. The bridge carrying the management address is protected and cannot be changed or removed here. Mobile uses a bottom-drawer form.
 - **VLAN management**: edits port membership in a matrix, distinguishing tagged, untagged (PVID) and excluded ports; creates, updates and deletes VLANs, and validates the VLAN ID range, port membership and PVID uniqueness. The management bridge is shown with a disconnection warning, and changes stay under server-side rollback protection. The mobile matrix scrolls horizontally with a sticky header and VLAN column.
+- **Traffic statistics**: reads 64-bit RX/TX byte, packet, error and drop counters every 2 seconds, derives rates from counter differences and elapsed time, and charts the last two minutes. Polling pauses while the page is hidden; counter resets and removed interfaces never produce bogus rates. Boards without physical ports show bridge member interfaces instead, clearly labelled as such.
 - **Configuration safety**: full validation before anything is written; `/etc/config/network` is backed up first; changes are committed through UCI and applied by netifd; an independent server-side timer waits for confirmation and restores the previous configuration if the browser disconnects or the deadline passes; a second apply is refused while a change is pending.
 - **Non-DSA devices**: clearly reports that no Linux DSA switch was detected and still shows Ethernet interfaces and bridges, without presenting ordinary Ethernet ports as switch ports.
 - **RPC**: read-only `getStatus`, `getDevices`, `getPorts`, `getPortDetails`, `getCapabilities`, `getBridges`, `getVlans`, `getStatistics`, `getLive`; configuration `validateConfig`, `backupConfig`, `applyConfig`, `confirmConfig`, `rollbackConfig`, with read and write permissions separated in the rpcd ACL.
 - **Interface**: follows the LuCI light/dark appearance and language automatically; mobile-first layout with single-column cards on narrow screens.
 
-Planned: port isolation, live traffic statistics, and optional STP/IGMP Snooping/EEE features.
+Planned: port isolation, and optional STP/IGMP Snooping/EEE features.
 
 ## Compatibility
 
@@ -95,6 +96,7 @@ luci-app-switch-manager/
 │   ├── view/switch-manager/ports.js
 │   ├── view/switch-manager/bridges.js
 │   ├── view/switch-manager/vlans.js
+│   ├── view/switch-manager/statistics.js
 │   └── switch-manager/
 │       ├── js/api.js
 │       ├── js/helpers.js

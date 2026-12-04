@@ -45,5 +45,17 @@
 		"depends": {
 			"acl": [ "luci-app-switch-manager" ]
 		}
+	},
+
+	"admin/network/switch-manager-statistics": {
+		"title": "Traffic Statistics",
+		"order": 64,
+		"action": {
+			"type": "view",
+			"path": "switch-manager/statistics"
+		},
+		"depends": {
+			"acl": [ "luci-app-switch-manager" ]
+		}
 	}
 }

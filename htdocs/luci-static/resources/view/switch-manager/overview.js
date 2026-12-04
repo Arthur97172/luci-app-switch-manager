@@ -180,7 +180,17 @@ return view.extend({
 			statCard(_('Detected switches'), status.devices),
 			statCard(_('Ports'), status.ports.up + ' / ' + status.ports.total, _('Connected')),
 			statCard(_('Bridges'), status.bridges),
-			statCard(_('VLANs'), status.vlans)
+			statCard(_('VLANs'), status.vlans),
+			statCard(_('RX traffic'),
+				status.traffic ? (helpers.formatBytes(status.traffic.rx_bytes) || '—') : '—',
+				status.traffic && status.traffic.ports
+					? helpers.rateLabel(status.traffic.rx) + ' · ' + _('%s ports').format(status.traffic.ports)
+					: _('Not detected')),
+			statCard(_('TX traffic'),
+				status.traffic ? (helpers.formatBytes(status.traffic.tx_bytes) || '—') : '—',
+				status.traffic && status.traffic.ports
+					? helpers.rateLabel(status.traffic.tx) + ' · ' + _('%s ports').format(status.traffic.ports)
+					: _('Not detected'))
 		]));
 
 		if (status.warnings && status.warnings.indexOf('no_dsa_switch') !== -1) {

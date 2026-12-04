@@ -4,7 +4,7 @@
 #
 msgid ""
 msgstr ""
-"Project-Id-Version: luci-app-switch-manager 0.4.0\n"
+"Project-Id-Version: luci-app-switch-manager 0.5.0\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-12-04 00:00+0000\n"
 "PO-Revision-Date: 2026-12-04 00:00+0000\n"
@@ -353,3 +353,36 @@ msgstr "Unable to load VLAN information."
 
 msgid "No bridge ports detected."
 msgstr "No bridge ports detected."
+
+msgid "Traffic Statistics"
+msgstr "Traffic Statistics"
+
+msgid "RX rate"
+msgstr "RX rate"
+
+msgid "TX rate"
+msgstr "TX rate"
+
+msgid "RX traffic"
+msgstr "RX traffic"
+
+msgid "TX traffic"
+msgstr "TX traffic"
+
+msgid "Rates update every 2 seconds. Statistics are read-only."
+msgstr "Rates update every 2 seconds. Statistics are read-only."
+
+msgid "Showing bridge member interfaces instead. Rates and counters come from the kernel."
+msgstr "Showing bridge member interfaces instead. Rates and counters come from the kernel."
+
+msgid "Unable to load traffic statistics."
+msgstr "Unable to load traffic statistics."
+
+msgid "Unable to refresh statistics."
+msgstr "Unable to refresh statistics."
+
+msgid "No interfaces to monitor"
+msgstr "No interfaces to monitor"
+
+msgid "Create a bridge or connect a switch port."
+msgstr "Create a bridge or connect a switch port."

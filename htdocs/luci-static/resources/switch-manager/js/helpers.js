@@ -37,6 +37,32 @@ function rateLabel(bytes) {
 	return _('%s B/s').format(bytes);
 }
 
+function formatBytes(value) {
+	var n = typeof value === 'number' ? value : parseInt(value, 10);
+
+	if (value == null || !isFinite(n) || n < 0)
+		return null;
+
+	var units = [ 'B', 'KiB', 'MiB', 'GiB', 'TiB', 'PiB' ];
+	var index = 0;
+
+	while (n >= 1024 && index < units.length - 1) {
+		n /= 1024;
+		index++;
+	}
+
+	return (index === 0 ? String(n) : n.toFixed(n >= 100 ? 0 : n >= 10 ? 1 : 2)) + ' ' + units[index];
+}
+
+function formatCount(value) {
+	var n = typeof value === 'number' ? value : parseInt(value, 10);
+
+	if (value == null || !isFinite(n) || n < 0)
+		return null;
+
+	return String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+}
+
 function bridgeHasWarning(status) {
 	return status && status.warnings && status.warnings.indexOf('no_dsa_switch') !== -1;
 }
@@ -45,5 +71,7 @@ return baseclass.extend({
 	speedLabel: speedLabel,
 	duplexLabel: duplexLabel,
 	rateLabel: rateLabel,
+	formatBytes: formatBytes,
+	formatCount: formatCount,
 	bridgeHasWarning: bridgeHasWarning
 });

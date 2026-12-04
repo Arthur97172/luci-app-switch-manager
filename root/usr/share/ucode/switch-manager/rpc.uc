@@ -15,7 +15,7 @@ import * as capabilities from 'switch-manager.capabilities';
 import * as config from 'switch-manager.config';
 
 const API_VERSION = 1;
-const BACKEND_VERSION = '0.4.0';
+const BACKEND_VERSION = '0.5.0';
 
 function ok(data) {
 	return { status: 'ok', api: API_VERSION, data: data };
@@ -101,10 +101,16 @@ function get_status() {
 	let port_list = ports.list();
 	let bridge_list = bridges.list();
 	let up = 0;
+	let names = [];
 
-	for (let port in port_list)
+	for (let port in port_list) {
 		if (port.link)
 			up++;
+
+		push(names, port.name);
+	}
+
+	let traffic = statistics.summary(names);
 
 	let warnings = [];
 
@@ -120,7 +126,15 @@ function get_status() {
 		ports: { total: length(port_list), up: up, down: length(port_list) - up },
 		bridges: length(bridge_list),
 		vlans: vlan_count(),
-		rates: { rx: 0, tx: 0 },
+		rates: { rx: traffic.rx, tx: traffic.tx },
+		traffic: {
+			rx: traffic.rx,
+			tx: traffic.tx,
+			rx_bytes: traffic.rx_bytes,
+			tx_bytes: traffic.tx_bytes,
+			ports: traffic.ports,
+			elapsed: traffic.elapsed
+		},
 		pending: pending != null ? {
 			token: pending.token,
 			action: pending.action,
@@ -143,6 +157,9 @@ function get_statistics(names) {
 	if (names != null) {
 		if (type(names) != 'array')
 			return fail('stats.invalid', 'ports must be an array');
+
+		if (length(names) > 256)
+			return fail('stats.invalid', 'Too many ports');
 
 		for (let name in names)
 			if (!util.ifname_valid(name))
