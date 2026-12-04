@@ -339,4 +339,4 @@ const methods = {
 
 export function table() {
 	return methods;
-}
+};

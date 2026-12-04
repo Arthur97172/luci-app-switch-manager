@@ -15,7 +15,7 @@ let cache_at = 0;
 export function invalidate() {
 	cache = null;
 	cache_at = 0;
-}
+};
 
 export function all() {
 	let now = util.clock_ms();
@@ -41,7 +41,7 @@ export function all() {
 	cache_at = now;
 
 	return cache;
-}
+};
 
 export function by_name(name) {
 	for (let entry in all())
@@ -49,7 +49,7 @@ export function by_name(name) {
 			return entry;
 
 	return null;
-}
+};
 
 export function bridge_names() {
 	let names = [];
@@ -59,4 +59,4 @@ export function bridge_names() {
 			push(names, entry.ifname);
 
 	return names;
-}
+};

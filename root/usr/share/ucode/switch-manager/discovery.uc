@@ -39,7 +39,7 @@ export function kind(entry) {
 		return 'ethernet';
 
 	return 'virtual';
-}
+};
 
 export function interfaces() {
 	let out = [];
@@ -56,7 +56,7 @@ export function interfaces() {
 	}
 
 	return out;
-}
+};
 
 export function devices() {
 	let groups = {};
@@ -109,7 +109,7 @@ export function devices() {
 	}
 
 	return out;
-}
+};
 
 export function other_interfaces() {
 	let out = [];
@@ -133,4 +133,4 @@ export function other_interfaces() {
 	}
 
 	return out;
-}
+};

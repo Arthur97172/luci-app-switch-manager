@@ -15,13 +15,13 @@ export function ifname_valid(name) {
 	return type(name) == 'string' &&
 		match(name, IFNAME_RE) != null &&
 		name != '.' && name != '..';
-}
+};
 
 export function read_text(path) {
 	let value = fs.readfile(path);
 
 	return value != null ? trim(value) : null;
-}
+};
 
 export function read_int(path) {
 	let value = read_text(path);
@@ -30,7 +30,7 @@ export function read_int(path) {
 		return null;
 
 	return int(value);
-}
+};
 
 // Read one sysfs attribute of a validated interface name.
 export function sysfs(ifname, attr) {
@@ -38,7 +38,7 @@ export function sysfs(ifname, attr) {
 		return null;
 
 	return read_text(`${SYS_NET}/${ifname}/${attr}`);
-}
+};
 
 export function sysfs_int(ifname, attr) {
 	let value = sysfs(ifname, attr);
@@ -47,7 +47,7 @@ export function sysfs_int(ifname, attr) {
 		return null;
 
 	return int(value);
-}
+};
 
 // Read a sysfs attribute below the interface directory, e.g.
 // `statistics/rx_bytes`. Every path segment is validated; the subpath is
@@ -61,7 +61,7 @@ export function sysfs_sub(ifname, subpath) {
 			return null;
 
 	return read_text(`${SYS_NET}/${ifname}/${subpath}`);
-}
+};
 
 export function sysfs_sub_int(ifname, subpath) {
 	let value = sysfs_sub(ifname, subpath);
@@ -70,55 +70,55 @@ export function sysfs_sub_int(ifname, subpath) {
 		return null;
 
 	return int(value);
-}
+};
 
 export function stat_is_dir(path) {
 	let st = fs.stat(path);
 
 	return st != null && st.type == 'directory';
-}
+};
 
 export function stat_is_file(path) {
 	let st = fs.stat(path);
 
 	return st != null && (st.type == 'file' || st.type == 'link');
-}
+};
 
 export function basename(path) {
 	let m = match(path ?? '', /\/([^\/]+)$/);
 
 	return m ? m[1] : null;
-}
+};
 
 export function readlink_basename(path) {
 	let target = fs.readlink(path);
 
 	return target != null ? basename(target) : null;
-}
+};
 
 export function driver(ifname) {
 	if (!ifname_valid(ifname))
 		return null;
 
 	return readlink_basename(`${SYS_NET}/${ifname}/device/driver`);
-}
+};
 
 export function is_wireless(ifname) {
 	return ifname_valid(ifname) && stat_is_dir(`${SYS_NET}/${ifname}/wireless`);
-}
+};
 
 export function netdevs() {
 	let list = fs.lsdir(SYS_NET);
 
 	return type(list) == 'array' ? sort(list) : [];
-}
+};
 
 // Monotonic milliseconds, used for traffic rates.
 export function clock_ms() {
 	let c = clock();
 
 	return c[0] * 1000 + int(c[1] / 1000000);
-}
+};
 
 // Check for a binary from a fixed internal list, never from request input.
 export function command_exists(name) {
@@ -136,7 +136,7 @@ export function command_exists(name) {
 	}
 
 	return found;
-}
+};
 
 export function has(list, value) {
 	for (let item in list)
@@ -144,7 +144,7 @@ export function has(list, value) {
 			return true;
 
 	return false;
-}
+};
 
 export function unique(list) {
 	let out = [];
@@ -154,4 +154,4 @@ export function unique(list) {
 			push(out, item);
 
 	return out;
-}
+};

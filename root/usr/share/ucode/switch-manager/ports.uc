@@ -167,7 +167,7 @@ export function list() {
 	}
 
 	return out;
-}
+};
 
 export function find(name) {
 	for (let port in list())
@@ -175,7 +175,7 @@ export function find(name) {
 			return port;
 
 	return null;
-}
+};
 
 export function details(name) {
 	let port = find(name);
@@ -203,4 +203,4 @@ export function details(name) {
 	port.statistics = counters;
 
 	return port;
-}
+};

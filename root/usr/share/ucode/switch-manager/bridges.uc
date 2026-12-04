@@ -135,7 +135,7 @@ export function list() {
 	}
 
 	return out;
-}
+};
 
 export function find(name) {
 	for (let bridge in list())
@@ -143,7 +143,7 @@ export function find(name) {
 			return bridge;
 
 	return null;
-}
+};
 
 export function is_bridge_member(name) {
 	for (let bridge in list())
@@ -151,4 +151,4 @@ export function is_bridge_member(name) {
 			return bridge.name;
 
 	return null;
-}
+};

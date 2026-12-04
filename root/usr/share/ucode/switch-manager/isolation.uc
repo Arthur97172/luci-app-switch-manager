@@ -69,11 +69,11 @@ export function list(filter) {
 	}
 
 	return out;
-}
+};
 
 export function find(name) {
 	for (let device in list(name))
 		return device;
 
 	return null;
-}
+};

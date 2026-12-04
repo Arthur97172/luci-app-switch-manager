@@ -176,7 +176,7 @@ export function list(filter) {
 	}
 
 	return out;
-}
+};
 
 export function membership(port) {
 	let out = [];
@@ -206,4 +206,4 @@ export function membership(port) {
 	}
 
 	return sort(out, function(a, b) { return a.vlan - b.vlan; });
-}
+};

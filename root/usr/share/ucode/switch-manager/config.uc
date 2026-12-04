@@ -65,7 +65,7 @@ export function read_state() {
 	catch (e) {
 		return null;
 	}
-}
+};
 
 function write_state(state) {
 	if (!mkdir(STATE_DIR))
@@ -86,7 +86,7 @@ export function pending() {
 		return null;
 
 	return state;
-}
+};
 
 function token_valid(token) {
 	return type(token) == 'string' && match(token, TOKEN_RE) != null;
@@ -649,7 +649,7 @@ export function backup_manual() {
 		return { ok: false, code: 'config.backup_failed', message: 'Unable to write the backup' };
 
 	return { ok: true, path: path, size: length(text), timestamp: int(clock()[0]) };
-}
+};
 
 export function validate(request) {
 	let action = request?.action;
@@ -679,7 +679,7 @@ export function validate(request) {
 		disruptive: disruptive,
 		warnings: warnings
 	};
-}
+};
 
 export function apply(request, timeout) {
 	let check = validate(request);
@@ -756,7 +756,7 @@ export function apply(request, timeout) {
 		backup: BACKUP_FILE,
 		plan: check.plan
 	};
-}
+};
 
 export function confirm(token) {
 	let state = read_state();
@@ -774,7 +774,7 @@ export function confirm(token) {
 		return { ok: false, code: 'config.state_failed', message: 'Unable to write the rollback state' };
 
 	return { ok: true, token: token };
-}
+};
 
 export function rollback(token) {
 	let state = read_state();
@@ -791,4 +791,4 @@ export function rollback(token) {
 	reload_network();
 
 	return { ok: true, token: token };
-}
+};

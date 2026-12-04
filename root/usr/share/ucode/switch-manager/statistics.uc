@@ -105,7 +105,7 @@ export function snapshot(names) {
 	prune(previous, seen);
 
 	return { ports: ports, elapsed: elapsed };
-}
+};
 
 // Aggregate byte totals and rates for a set of interfaces. Used by getStatus
 // for the overview; it never throws when an interface disappears.
@@ -162,9 +162,9 @@ export function summary(names) {
 	prune(summary_previous, seen);
 
 	return result;
-}
+};
 
 export function reset() {
 	previous = {};
 	summary_previous = {};
-}
+};

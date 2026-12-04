@@ -52,7 +52,7 @@ export function global() {
 	};
 
 	return out;
-}
+};
 
 export function providers() {
 	let devices = discovery.devices();
@@ -70,7 +70,7 @@ export function providers() {
 		{ name: 'bridge', available: util.command_exists('bridge') },
 		{ name: 'vendor', available: false }
 	];
-}
+};
 
 export function per_port() {
 	let out = {};
@@ -88,7 +88,7 @@ export function per_port() {
 			};
 
 	return out;
-}
+};
 
 export function all() {
 	return {
@@ -96,4 +96,4 @@ export function all() {
 		perPort: per_port(),
 		providers: providers()
 	};
-}
+};
