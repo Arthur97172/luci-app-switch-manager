@@ -364,6 +364,15 @@ msgstr ""
 msgid "Traffic Statistics"
 msgstr ""
 
+msgid "2 min ago"
+msgstr ""
+
+msgid "1 min ago"
+msgstr ""
+
+msgid "Now"
+msgstr ""
+
 msgid "RX rate"
 msgstr ""
 

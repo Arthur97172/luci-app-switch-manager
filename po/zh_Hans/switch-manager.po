@@ -359,6 +359,15 @@ msgstr "未检测到网桥端口。"
 msgid "Traffic Statistics"
 msgstr "流量统计"
 
+msgid "2 min ago"
+msgstr "2 分钟前"
+
+msgid "1 min ago"
+msgstr "1 分钟前"
+
+msgid "Now"
+msgstr "现在"
+
 msgid "RX rate"
 msgstr "RX 速率"
 

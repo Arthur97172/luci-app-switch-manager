@@ -360,6 +360,15 @@ msgstr "No bridge ports detected."
 msgid "Traffic Statistics"
 msgstr "Traffic Statistics"
 
+msgid "2 min ago"
+msgstr "2 min ago"
+
+msgid "1 min ago"
+msgstr "1 min ago"
+
+msgid "Now"
+msgstr "Now"
+
 msgid "RX rate"
 msgstr "RX rate"
 

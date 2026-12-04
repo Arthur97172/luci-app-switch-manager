@@ -52,17 +52,11 @@ function polyline(className) {
 	return node;
 }
 
-function sparkPoints(history, key) {
+function sparkPoints(history, key, scaleMax) {
 	if (!history.length)
 		return '';
 
-	var max = 1;
-
-	history.forEach(function(sample) {
-		if (sample[key] > max)
-			max = sample[key];
-	});
-
+	var max = scaleMax > 0 ? scaleMax : 1;
 	var offset = HISTORY - history.length;
 
 	return history.map(function(sample, index) {
@@ -71,6 +65,46 @@ function sparkPoints(history, key) {
 
 		return x.toFixed(2) + ',' + y.toFixed(2);
 	}).join(' ');
+}
+
+function historyMax(history) {
+	var max = 0;
+
+	history.forEach(function(sample) {
+		if (sample.rx > max)
+			max = sample.rx;
+		if (sample.tx > max)
+			max = sample.tx;
+	});
+
+	return max;
+}
+
+// Round the observed peak up to a 1/2/5 step with ~15% headroom so the
+// curve does not run along the top of the plot.
+function niceRateMax(value) {
+	if (!(value > 0))
+		return 1;
+
+	var target = value * 1.15;
+	var pow = Math.pow(10, Math.floor(Math.log(target) / Math.LN10));
+	var n = target / pow;
+	var step = n <= 1 ? 1 : n <= 2 ? 2 : n <= 5 ? 5 : 10;
+
+	return step * pow;
+}
+
+function gridLine(y) {
+	var node = document.createElementNS(SVG_NS, 'line');
+
+	node.setAttribute('x1', '0');
+	node.setAttribute('x2', '100');
+	node.setAttribute('y1', String(y));
+	node.setAttribute('y2', String(y));
+	node.setAttribute('class', 'sm-spark-grid');
+	node.setAttribute('vector-effect', 'non-scaling-stroke');
+
+	return node;
 }
 
 function makeCard(target) {
@@ -83,8 +117,24 @@ function makeCard(target) {
 	svg.setAttribute('viewBox', '0 0 100 32');
 	svg.setAttribute('preserveAspectRatio', 'none');
 	svg.setAttribute('aria-hidden', 'true');
+	svg.appendChild(gridLine(2));
+	svg.appendChild(gridLine(16.5));
+	svg.appendChild(gridLine(31));
 	svg.appendChild(rxLine);
 	svg.appendChild(txLine);
+
+	var yMax = E('span', { 'class': 'sm-chart-tick' }, helpers.rateLabel(0));
+	var yMid = E('span', { 'class': 'sm-chart-tick' }, helpers.rateLabel(0));
+	var yMin = E('span', { 'class': 'sm-chart-tick' }, helpers.rateLabel(0));
+	var chart = E('div', { 'class': 'sm-chart' }, [
+		E('div', { 'class': 'sm-chart-y' }, [ yMax, yMid, yMin ]),
+		E('div', { 'class': 'sm-chart-plot' }, svg),
+		E('div', { 'class': 'sm-chart-x' }, [
+			E('span', {}, _('2 min ago')),
+			E('span', {}, _('1 min ago')),
+			E('span', {}, _('Now'))
+		])
+	]);
 
 	function counter(label) {
 		var value = E('span', { 'class': 'sm-counter-value' }, _('Not detected'));
@@ -130,7 +180,7 @@ function makeCard(target) {
 				txRate
 			])
 		]),
-		E('div', { 'class': 'sm-sparkline' }, svg),
+		E('div', { 'class': 'sm-sparkline' }, chart),
 		E('div', { 'class': 'sm-counters' }, [
 			rxBytes.row, txBytes.row, rxPackets.row, txPackets.row,
 			rxErrors.row, txErrors.row, rxDropped.row, txDropped.row
@@ -143,6 +193,9 @@ function makeCard(target) {
 		txRate: txRate,
 		rxLine: rxLine,
 		txLine: txLine,
+		yMax: yMax,
+		yMid: yMid,
+		yMin: yMin,
 		fields: {
 			rx_bytes: rxBytes.value,
 			tx_bytes: txBytes.value,
@@ -182,8 +235,13 @@ function updateCard(row, entry) {
 	if (row.history.length > HISTORY)
 		row.history.shift();
 
-	row.rxLine.setAttribute('points', sparkPoints(row.history, 'rx'));
-	row.txLine.setAttribute('points', sparkPoints(row.history, 'tx'));
+	var scaleMax = niceRateMax(historyMax(row.history));
+
+	row.yMax.textContent = helpers.rateLabel(scaleMax);
+	row.yMid.textContent = helpers.rateLabel(scaleMax / 2);
+	row.yMin.textContent = helpers.rateLabel(0);
+	row.rxLine.setAttribute('points', sparkPoints(row.history, 'rx', scaleMax));
+	row.txLine.setAttribute('points', sparkPoints(row.history, 'tx', scaleMax));
 }
 
 function errorView() {
