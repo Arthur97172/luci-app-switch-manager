@@ -1,0 +1,126 @@
+# Switch Manager (luci-app-switch-manager)
+
+[简体中文](README.md) | English
+
+A Linux DSA switch management interface for OpenWrt, with a LuCI JavaScript frontend and a ucode backend. It builds directly on OpenWrt's native DSA, Linux bridge, netifd, UCI and ubus/rpcd mechanisms and does not introduce a separate network configuration system.
+
+The page lives under **Network → Switch Manager** (`admin/network/switch-manager`).
+
+> **Current status:** 0.1.0 is the Phase 1 release. It provides read-only device discovery and an overview page and does not change any network configuration. Port, bridge and VLAN editing with rollback protection will follow in later phases. Phase 1 has been installed and its RPC interface verified on OpenWrt 25.12; behaviour on real DSA hardware still needs device testing.
+
+## Installation
+
+### From Releases
+
+1. Open the [Releases](https://github.com/Arthur97172/luci-app-switch-manager/releases) page and download the package for your release.
+2. Upload it to the router (for example to `/tmp`) and install:
+
+   **OpenWrt 24.10 and earlier (opkg)**
+
+   ```sh
+   opkg install /tmp/luci-app-switch-manager_*.ipk
+
+   # Optional Simplified Chinese language pack:
+   opkg install /tmp/luci-i18n-switch-manager-zh-cn_*.ipk
+   ```
+
+   **OpenWrt 25.12+ (apk)**
+
+   ```sh
+   apk add --allow-untrusted /tmp/luci-app-switch-manager-*.apk
+
+   # Optional Simplified Chinese language pack:
+   apk add --allow-untrusted /tmp/luci-i18n-switch-manager-zh-cn-*.apk
+   ```
+
+3. Reload LuCI; the entry appears under **Network → Switch Manager**.
+
+> Without the language pack the interface is in English. The package is architecture `all`, so the same build works on ARM, ARM64, x86 and MIPS.
+
+### From source
+
+```sh
+cd openwrt
+./scripts/feeds update -a
+./scripts/feeds install -a
+git clone https://github.com/Arthur97172/luci-app-switch-manager.git package/luci-app-switch-manager
+make menuconfig     # LuCI → Applications → luci-app-switch-manager
+make package/luci-app-switch-manager/compile V=s
+```
+
+The package is written to `bin/packages/<arch>/base/`.
+
+## Features
+
+Current release (read-only):
+
+- **Device discovery**: identifies physical ports from `/sys/class/net`, DSA sysfs attributes, bridges, driver and PHY information, distinguishing DSA user ports, CPU/conduit ports, bridges, VLANs, wireless and virtual interfaces.
+- **Capability detection**: generic Linux DSA, Linux bridge, PHY and ethtool capability providers report what is supported. A missing tool never crashes the page.
+- **Overview**: switch count, connected/total ports, bridges, VLANs, driver and model, per-port link/speed/duplex/bridge, and bridge VLAN filtering, STP state and members.
+- **Non-DSA devices**: clearly reports that no Linux DSA switch was detected and still shows Ethernet interfaces and bridges, without presenting ordinary Ethernet ports as switch ports.
+- **Read-only RPC**: `getStatus`, `getDevices`, `getPorts`, `getPortDetails`, `getCapabilities`, `getBridges`, `getVlans`, `getStatistics`, `getLive`.
+- **Interface**: follows the LuCI light/dark appearance and language automatically; mobile-first layout with single-column cards on narrow screens.
+
+Planned: port management, bridge management, a VLAN matrix with PVID, port isolation, traffic statistics, optional STP/IGMP Snooping/EEE features, and configuration validation, backup, apply confirmation and automatic rollback.
+
+## Compatibility
+
+- OpenWrt 24.10.x (opkg / ipk).
+- OpenWrt 25.12.x (apk).
+- Themes: `luci-theme-bootstrap`, `luci-theme-argon` 2.x / 3.x, with automatic light/dark adaptation and no in-app theme switch.
+- Languages: English / Simplified Chinese, following the LuCI language setting; missing translations fall back to English.
+- Coexists with `luci-app-sqm`, `firewall4`, netifd and native LuCI network configuration. This release writes no UCI, changes no firewall rules and performs no configuration changes.
+
+## Security notes
+
+- Every RPC call goes through the LuCI session and rpcd ACL checks; the current ACL exposes read-only methods only.
+- The backend offers no arbitrary command execution and never concatenates user input into shell commands.
+- Statistics collection is read-only; the page never silently modifies WAN, LAN or firewall configuration.
+
+## How it works
+
+- Frontend: `htdocs/luci-static/resources/view/switch-manager/overview.js`, with the API and helper modules under `switch-manager/js/` and `sm-`-prefixed styles under `switch-manager/css/`.
+- Backend: the ucode modules in `root/usr/share/ucode/switch-manager/*.uc`, registered as the ubus object `switch-manager` by `root/usr/share/rpcd/ucode/switch-manager.uc`, running on LuCI's own ucode runtime.
+- Network information comes from `/sys/class/net`, `ip`, `bridge`, `ethtool` (when present), UCI and ubus. Switch ASIC registers are not touched directly.
+
+## Files
+
+```
+luci-app-switch-manager/
+├── Makefile
+├── htdocs/luci-static/resources/
+│   ├── view/switch-manager/overview.js
+│   └── switch-manager/
+│       ├── js/api.js
+│       ├── js/helpers.js
+│       └── css/{common,responsive}.css
+├── root/usr/share/
+│   ├── ucode/switch-manager/*.uc
+│   ├── rpcd/ucode/switch-manager.uc
+│   ├── rpcd/acl.d/luci-app-switch-manager.json
+│   └── luci/menu.d/luci-app-switch-manager.json
+├── po/
+│   ├── templates/switch-manager.pot
+│   ├── en/switch-manager.po
+│   └── zh_Hans/switch-manager.po
+├── .github/workflows/build.yml
+├── README.md / README.en.md
+└── LICENSE
+```
+
+## Requirements
+
+- `luci-base`
+- `rpcd-mod-ucode`
+- `ucode-mod-fs`, `ucode-mod-uci`, `ucode-mod-rtnl`
+- `ip-full`
+
+`ethtool` is optional: when it is missing the related fields show as not detected and everything else keeps working.
+
+## Building
+
+GitHub Actions builds the plugin on every push to `main` with the OpenWrt 24.10.8 SDK (`.ipk`) and the 25.12.6 SDK (`.apk`), also produces `luci-i18n-switch-manager-zh-cn`, and creates a release tagged with the package version. See `.github/workflows/build.yml`.
+
+## License
+
+[GPL-3.0-only](LICENSE)

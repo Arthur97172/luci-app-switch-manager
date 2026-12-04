@@ -1,0 +1,13 @@
+{
+	"admin/network/switch-manager": {
+		"title": "Switch Manager",
+		"order": 60,
+		"action": {
+			"type": "view",
+			"path": "switch-manager/overview"
+		},
+		"depends": {
+			"acl": [ "luci-app-switch-manager" ]
+		}
+	}
+}

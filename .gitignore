@@ -1,0 +1,11 @@
+*.ipk
+*.apk
+*.lmo
+*.pyc
+__pycache__/
+build/
+.DS_Store
+
+# Not part of the published package repository
+docs/
+tests/

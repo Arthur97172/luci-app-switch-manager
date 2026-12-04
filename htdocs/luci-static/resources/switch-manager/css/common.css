@@ -1,0 +1,336 @@
+/*
+ * Switch Manager — common styles
+ *
+ * Theme-aware by design: every colour is derived from the active LuCI theme's
+ * CSS custom properties (with neutral fallbacks). No global selectors are
+ * overridden, and every class is scoped under the `sm-` prefix.
+ */
+
+:root {
+	--sm-gap: 12px;
+	--sm-radius: 14px;
+	--sm-radius-sm: 10px;
+	--sm-border: var(--border-color, rgba(127, 127, 127, 0.28));
+	--sm-surface: var(--background-color-high, rgba(127, 127, 127, 0.07));
+	--sm-surface-strong: var(--background-color, transparent);
+	--sm-text: var(--text-color, inherit);
+	--sm-text-low: var(--text-color-low, rgba(127, 127, 127, 0.85));
+	--sm-accent: var(--main-color, #2b7abf);
+	--sm-accent-strong: var(--main-strong-color, var(--sm-accent));
+	--sm-ok: var(--success-color, #2e9e5b);
+	--sm-warn: var(--warning-color, #c98a00);
+	--sm-danger: var(--error-color, #c0392b);
+}
+
+.sm-app {
+	box-sizing: border-box;
+	width: 100%;
+	max-width: 100%;
+	min-width: 0;
+	padding-bottom: calc(16px + env(safe-area-inset-bottom, 0px));
+	color: var(--sm-text);
+}
+
+.sm-app *,
+.sm-app *::before,
+.sm-app *::after {
+	box-sizing: border-box;
+}
+
+/* Header -------------------------------------------------------------- */
+
+.sm-header {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: flex-start;
+	justify-content: space-between;
+	gap: 10px;
+	margin: 4px 0 14px;
+}
+
+.sm-title {
+	margin: 0;
+	font-size: 1.25rem;
+	line-height: 1.25;
+	font-weight: 600;
+	color: var(--sm-text);
+	overflow-wrap: anywhere;
+}
+
+.sm-subtitle {
+	margin-top: 2px;
+	font-size: 0.85rem;
+	color: var(--sm-text-low);
+}
+
+.sm-release {
+	margin: -6px 0 14px;
+	font-size: 0.78rem;
+	color: var(--sm-text-low);
+	overflow-wrap: anywhere;
+}
+
+.sm-section-title {
+	margin: 20px 0 10px;
+	font-size: 0.95rem;
+	font-weight: 600;
+	color: var(--sm-text);
+}
+
+/* Statistics ---------------------------------------------------------- */
+
+.sm-stats {
+	display: grid;
+	grid-template-columns: repeat(2, minmax(0, 1fr));
+	gap: var(--sm-gap);
+}
+
+.sm-stat {
+	min-width: 0;
+	padding: 12px 14px;
+	border: 1px solid var(--sm-border);
+	border-radius: var(--sm-radius);
+	background: var(--sm-surface);
+}
+
+.sm-stat-label {
+	font-size: 0.75rem;
+	letter-spacing: 0.01em;
+	color: var(--sm-text-low);
+	overflow-wrap: anywhere;
+}
+
+.sm-stat-value {
+	margin-top: 4px;
+	font-size: 1.35rem;
+	font-weight: 600;
+	line-height: 1.2;
+	color: var(--sm-text);
+	font-variant-numeric: tabular-nums;
+}
+
+.sm-stat-hint {
+	margin-top: 2px;
+	font-size: 0.72rem;
+	color: var(--sm-text-low);
+}
+
+/* Cards and grids ------------------------------------------------------ */
+
+.sm-grid {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr);
+	gap: var(--sm-gap);
+}
+
+.sm-card {
+	min-width: 0;
+	padding: 14px;
+	border: 1px solid var(--sm-border);
+	border-radius: var(--sm-radius);
+	background: var(--sm-surface);
+}
+
+.sm-card-head,
+.sm-port-head {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	min-width: 0;
+}
+
+.sm-card-head strong,
+.sm-port-head strong {
+	min-width: 0;
+	overflow-wrap: anywhere;
+}
+
+.sm-card-head {
+	justify-content: space-between;
+}
+
+.sm-badges {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 6px;
+	margin-top: 8px;
+}
+
+.sm-subhead {
+	margin-top: 12px;
+	font-size: 0.75rem;
+	font-weight: 600;
+	color: var(--sm-text-low);
+}
+
+.sm-chips {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 6px;
+	margin-top: 6px;
+}
+
+.sm-chip {
+	display: inline-flex;
+	align-items: center;
+	max-width: 100%;
+	padding: 4px 9px;
+	border: 1px solid var(--sm-border);
+	border-radius: 999px;
+	background: var(--sm-surface-strong);
+	font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+	font-size: 0.75rem;
+	color: var(--sm-text);
+	overflow-wrap: anywhere;
+}
+
+/* Badges and status ---------------------------------------------------- */
+
+.sm-badge {
+	display: inline-flex;
+	align-items: center;
+	max-width: 100%;
+	padding: 2px 8px;
+	border: 1px solid var(--sm-border);
+	border-radius: 999px;
+	font-size: 0.7rem;
+	font-weight: 500;
+	line-height: 1.6;
+	color: var(--sm-text-low);
+	white-space: normal;
+	overflow-wrap: anywhere;
+}
+
+.sm-badge-ok {
+	border-color: color-mix(in srgb, var(--sm-ok) 55%, transparent);
+	color: var(--sm-ok);
+}
+
+.sm-badge-muted {
+	color: var(--sm-text-low);
+}
+
+.sm-dot {
+	display: inline-block;
+	flex: none;
+	width: 9px;
+	height: 9px;
+	border-radius: 50%;
+	background: var(--sm-text-low);
+}
+
+.sm-dot-up {
+	background: var(--sm-ok);
+}
+
+.sm-ok {
+	color: var(--sm-ok);
+}
+
+.sm-muted {
+	color: var(--sm-text-low);
+	overflow-wrap: anywhere;
+}
+
+.sm-port .sm-muted {
+	font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+	font-size: 0.78rem;
+}
+
+/* Key/value table ------------------------------------------------------ */
+
+.sm-kv {
+	display: grid;
+	grid-template-columns: max-content minmax(0, 1fr);
+	gap: 6px 12px;
+	margin-top: 12px;
+	font-size: 0.8rem;
+}
+
+.sm-kv > span:nth-child(odd) {
+	color: var(--sm-text-low);
+}
+
+.sm-kv > span:nth-child(even) {
+	color: var(--sm-text);
+	overflow-wrap: anywhere;
+	font-variant-numeric: tabular-nums;
+}
+
+.sm-device .sm-muted,
+.sm-device .sm-card-head strong {
+	font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+	font-size: 0.8rem;
+}
+
+.sm-device .sm-muted + .sm-muted {
+	margin-top: 4px;
+}
+
+/* Notices, empty and error states -------------------------------------- */
+
+.sm-notice,
+.sm-empty,
+.sm-error {
+	min-width: 0;
+	padding: 14px;
+	border: 1px solid var(--sm-border);
+	border-radius: var(--sm-radius);
+	background: var(--sm-surface);
+}
+
+.sm-notice {
+	border-left: 3px solid var(--sm-warn);
+}
+
+.sm-error {
+	border-left: 3px solid var(--sm-danger);
+}
+
+.sm-notice strong,
+.sm-error strong {
+	color: var(--sm-text);
+}
+
+.sm-notice p,
+.sm-error p {
+	margin: 6px 0 0;
+	font-size: 0.84rem;
+	color: var(--sm-text-low);
+	line-height: 1.45;
+	overflow-wrap: anywhere;
+}
+
+.sm-error .btn {
+	margin-top: 12px;
+	min-height: 44px;
+}
+
+.sm-empty-title {
+	font-weight: 600;
+	color: var(--sm-text);
+}
+
+.sm-empty .sm-muted {
+	margin-top: 4px;
+	font-size: 0.84rem;
+}
+
+.sm-notice + .sm-notice {
+	margin-top: var(--sm-gap);
+}
+
+/* Focus visibility ----------------------------------------------------- */
+
+.sm-app button:focus-visible,
+.sm-app a:focus-visible {
+	outline: 2px solid var(--sm-accent);
+	outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.sm-app * {
+		transition: none !important;
+		animation: none !important;
+	}
+}

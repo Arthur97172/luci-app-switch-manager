@@ -1,0 +1,239 @@
+'use strict';
+
+// RPC method table for the switch-manager ubus object. Phase 1 is read-only:
+// no method writes UCI, applies configuration, or executes a state-changing
+// command.
+
+import * as uci from 'uci';
+import * as util from 'switch-manager.util';
+import * as discovery from 'switch-manager.discovery';
+import * as ports from 'switch-manager.ports';
+import * as bridges from 'switch-manager.bridges';
+import * as vlans from 'switch-manager.vlans';
+import * as statistics from 'switch-manager.statistics';
+import * as capabilities from 'switch-manager.capabilities';
+
+const API_VERSION = 1;
+const BACKEND_VERSION = '0.1.0';
+
+function ok(data) {
+	return { status: 'ok', api: API_VERSION, data: data };
+}
+
+function fail(code, message, params) {
+	let error = { code: code, message: message };
+
+	if (params != null)
+		error.params = params;
+
+	return { status: 'error', api: API_VERSION, error: error };
+}
+
+function call(fn) {
+	try {
+		return fn();
+	}
+	catch (e) {
+		return fail('internal.error', 'Internal backend error');
+	}
+}
+
+function release_info() {
+	let text = util.read_text('/etc/openwrt_release') ?? '';
+	let fields = {};
+
+	for (let line in split(text, '\n')) {
+		let m = match(line, /^([A-Z0-9_]+)='(.*)'$/);
+
+		if (m)
+			fields[m[1]] = m[2];
+	}
+
+	let board = null;
+
+	try {
+		board = json(util.read_text('/etc/board.json'));
+	}
+	catch (e) {
+		board = null;
+	}
+
+	return {
+		distro: fields.DISTRIB_ID ?? null,
+		release: fields.DISTRIB_RELEASE ?? null,
+		revision: fields.DISTRIB_REVISION ?? null,
+		target: fields.DISTRIB_TARGET ?? null,
+		arch: fields.DISTRIB_ARCH ?? null,
+		description: fields.DISTRIB_DESCRIPTION ?? null,
+		board: board?.model?.id ?? null,
+		model: board?.model?.name ?? null
+	};
+}
+
+function vlan_count() {
+	let count = 0;
+	let cursor = uci.cursor();
+
+	cursor.foreach('network', 'bridge-vlan', function() {
+		count++;
+	});
+
+	return count;
+}
+
+function get_status() {
+	let devices = discovery.devices();
+	let port_list = ports.list();
+	let bridge_list = bridges.list();
+	let up = 0;
+
+	for (let port in port_list)
+		if (port.link)
+			up++;
+
+	let warnings = [];
+
+	if (length(devices) == 0)
+		push(warnings, 'no_dsa_switch');
+
+	return {
+		backend: { available: true, version: BACKEND_VERSION, api: API_VERSION },
+		release: release_info(),
+		devices: length(devices),
+		ports: { total: length(port_list), up: up, down: length(port_list) - up },
+		bridges: length(bridge_list),
+		vlans: vlan_count(),
+		rates: { rx: 0, tx: 0 },
+		pending: null,
+		warnings: warnings
+	};
+}
+
+function get_ports() {
+	return {
+		ports: ports.list(),
+		timestamp: util.clock_ms()
+	};
+}
+
+function get_statistics(names) {
+	if (names != null) {
+		if (type(names) != 'array')
+			return fail('stats.invalid', 'ports must be an array');
+
+		for (let name in names)
+			if (!util.ifname_valid(name))
+				return fail('port.invalid', 'Invalid interface name', { port: name });
+	}
+	else {
+		names = [];
+
+		for (let port in ports.list())
+			push(names, port.name);
+	}
+
+	let result = statistics.snapshot(names);
+
+	return { ports: result.ports, elapsed: result.elapsed };
+}
+
+const methods = {
+	getStatus: {
+		call: function() {
+			return call(get_status);
+		}
+	},
+
+	getDevices: {
+		call: function() {
+			return call(function() {
+				return {
+					devices: discovery.devices(),
+					otherInterfaces: discovery.other_interfaces()
+				};
+			});
+		}
+	},
+
+	getPorts: {
+		call: function() {
+			return call(get_ports);
+		}
+	},
+
+	getPortDetails: {
+		args: { port: '' },
+		call: function(request) {
+			return call(function() {
+				let name = request.args?.port;
+
+				if (!util.ifname_valid(name))
+					return fail('port.invalid', 'Invalid interface name', { port: name });
+
+				let detail = ports.details(name);
+
+				if (detail == null)
+					return fail('port.not_found', 'Port not found', { port: name });
+
+				return detail;
+			});
+		}
+	},
+
+	getCapabilities: {
+		args: { port: '' },
+		call: function() {
+			return call(capabilities.all);
+		}
+	},
+
+	getBridges: {
+		call: function() {
+			return call(function() {
+				return { bridges: bridges.list() };
+			});
+		}
+	},
+
+	getVlans: {
+		args: { device: '' },
+		call: function(request) {
+			return call(function() {
+				let device = request.args?.device;
+
+				if (device != null && device != '' && !util.ifname_valid(device))
+					return fail('bridge.invalid', 'Invalid bridge name', { device: device });
+
+				let filter = (device != null && device != '') ? device : null;
+
+				return { devices: vlans.list(filter) };
+			});
+		}
+	},
+
+	getStatistics: {
+		args: { ports: [] },
+		call: function(request) {
+			return call(function() {
+				return get_statistics(request.args?.ports);
+			});
+		}
+	},
+
+	getLive: {
+		call: function() {
+			return call(function() {
+				return {
+					timestamp: util.clock_ms(),
+					ports: ports.list(),
+					rates: {},
+					pending: null
+				};
+			});
+		}
+	}
+};
+
+export function table() {
+	return methods;
+}

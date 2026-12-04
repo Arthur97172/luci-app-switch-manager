@@ -1,0 +1,212 @@
+'use strict';
+
+'require view';
+'require switch-manager.js.api as api';
+'require switch-manager.js.helpers as helpers';
+
+function loadStyles() {
+	[ 'common.css', 'responsive.css' ].forEach(function(name) {
+		var href = L.resource('switch-manager/css/' + name);
+
+		if (!document.querySelector('link[href="' + href + '"]')) {
+			document.head.appendChild(E('link', {
+				rel: 'stylesheet',
+				type: 'text/css',
+				href: href
+			}));
+		}
+	});
+}
+
+function badge(text, tone) {
+	return E('span', { 'class': 'sm-badge' + (tone ? ' sm-badge-' + tone : '') }, text);
+}
+
+function dot(up) {
+	return E('span', {
+		'class': 'sm-dot ' + (up ? 'sm-dot-up' : 'sm-dot-down'),
+		'aria-hidden': 'true'
+	});
+}
+
+function statCard(label, value, hint) {
+	return E('div', { 'class': 'sm-stat' }, [
+		E('div', { 'class': 'sm-stat-label' }, label),
+		E('div', { 'class': 'sm-stat-value' }, String(value)),
+		hint ? E('div', { 'class': 'sm-stat-hint' }, hint) : E('span')
+	]);
+}
+
+function deviceCard(device) {
+	return E('div', { 'class': 'sm-card sm-device' }, [
+		E('div', { 'class': 'sm-card-head' }, [
+			E('strong', {}, device.driver || device.id),
+			badge(_('Detected'))
+		]),
+		E('div', { 'class': 'sm-muted' }, device.model || device.switchId || device.id),
+		E('div', { 'class': 'sm-muted' },
+			_('%s ports').format(device.portCount != null ? device.portCount : device.ports.length))
+	]);
+}
+
+function bridgeCard(bridge) {
+	var members = bridge.ports || [];
+	var children = [
+		E('div', { 'class': 'sm-card-head' }, [
+			E('strong', {}, bridge.name),
+			badge(bridge.up ? _('Connected') : _('Disconnected'), bridge.up ? 'ok' : 'muted')
+		]),
+		E('div', { 'class': 'sm-badges' }, [
+			badge(_('VLAN filtering') + ': ' + (bridge.vlanFiltering ? _('Enabled') : _('Disabled')),
+				bridge.vlanFiltering ? 'ok' : 'muted'),
+			badge(_('STP') + ': ' + (bridge.stp && bridge.stp.enabled ? _('Enabled') : _('Disabled')),
+				bridge.stp && bridge.stp.enabled ? 'ok' : 'muted')
+		])
+	];
+
+	if (members.length) {
+		children.push(E('div', { 'class': 'sm-subhead' }, _('Bridge members')));
+		children.push(E('div', { 'class': 'sm-chips' }, members.map(function(name) {
+			return E('span', { 'class': 'sm-chip' }, name);
+		})));
+	}
+	else {
+		children.push(E('div', { 'class': 'sm-muted' }, _('No bridge members')));
+	}
+
+	return E('div', { 'class': 'sm-card sm-bridge' }, children);
+}
+
+function portCard(port) {
+	var rows = [];
+
+	rows.push(E('div', { 'class': 'sm-port-head' }, [
+		dot(port.link),
+		E('strong', {}, port.label),
+		E('span', { 'class': 'sm-muted' }, port.name)
+	]));
+
+	rows.push(E('div', { 'class': 'sm-kv' }, [
+		E('span', {}, _('Link status')),
+		E('span', { 'class': port.link ? 'sm-ok' : 'sm-muted' },
+			port.link ? _('Connected') : _('Disconnected')),
+		E('span', {}, _('Speed')),
+		E('span', {}, helpers.speedLabel(port.speed)),
+		E('span', {}, _('Duplex')),
+		E('span', {}, helpers.duplexLabel(port.duplex) || _('Not detected')),
+		E('span', {}, _('Bridge')),
+		E('span', {}, port.bridge || _('Not detected'))
+	]));
+
+	return E('div', { 'class': 'sm-card sm-port' }, rows);
+}
+
+function emptyState(title, text) {
+	return E('div', { 'class': 'sm-empty' }, [
+		E('div', { 'class': 'sm-empty-title' }, title),
+		text ? E('div', { 'class': 'sm-muted' }, text) : E('span')
+	]);
+}
+
+function errorView() {
+	return E('div', { 'class': 'sm-app' }, [
+		E('div', { 'class': 'sm-header' }, [
+			E('div', {}, [
+				E('h2', { 'class': 'sm-title' }, _('Switch Manager')),
+				E('div', { 'class': 'sm-subtitle' }, _('Switch overview'))
+			])
+		]),
+		E('div', { 'class': 'sm-error' }, [
+			E('strong', {}, _('Backend unavailable')),
+			E('p', {}, _('Unable to load switch information.')),
+			E('button', {
+				'class': 'btn cbi-button cbi-button-action',
+				'click': function() { window.location.reload(); }
+			}, _('Retry'))
+		])
+	]);
+}
+
+return view.extend({
+	load: function() {
+		loadStyles();
+
+		return Promise.all([
+			api.status().catch(function() { return null; }),
+			api.devices().catch(function() { return null; }),
+			api.bridges().catch(function() { return null; }),
+			api.ports().catch(function() { return null; })
+		]).then(function(results) {
+			return {
+				status: results[0],
+				devices: results[1],
+				bridges: results[2],
+				ports: results[3]
+			};
+		});
+	},
+
+	render: function(data) {
+		var status = data.status && data.status.status === 'ok' ? data.status.data : null;
+
+		if (!status)
+			return errorView();
+
+		var deviceList = data.devices && data.devices.status === 'ok' ? data.devices.data.devices : [];
+		var bridgeList = data.bridges && data.bridges.status === 'ok' ? data.bridges.data.bridges : [];
+		var portList = data.ports && data.ports.status === 'ok' ? data.ports.data.ports : [];
+		var children = [];
+
+		children.push(E('div', { 'class': 'sm-header' }, [
+			E('div', {}, [
+				E('h2', { 'class': 'sm-title' }, _('Switch Manager')),
+				E('div', { 'class': 'sm-subtitle' }, _('Switch overview'))
+			]),
+			E('button', {
+				'class': 'btn cbi-button',
+				'click': function() { window.location.reload(); }
+			}, _('Refresh'))
+		]));
+
+		if (status.release && status.release.description) {
+			children.push(E('div', { 'class': 'sm-release' }, [
+				status.release.model || status.release.board || '',
+				' · ',
+				status.release.description
+			]));
+		}
+
+		children.push(E('div', { 'class': 'sm-stats' }, [
+			statCard(_('Detected switches'), status.devices),
+			statCard(_('Ports'), status.ports.up + ' / ' + status.ports.total, _('Connected')),
+			statCard(_('Bridges'), status.bridges),
+			statCard(_('VLANs'), status.vlans)
+		]));
+
+		if (status.warnings && status.warnings.indexOf('no_dsa_switch') !== -1) {
+			children.push(E('div', { 'class': 'sm-notice' }, [
+				E('strong', {}, _('No DSA switch detected')),
+				E('p', {}, _('This device has no Linux DSA switch. Ethernet interfaces and bridges can still be inspected, but switch-specific features are unavailable.'))
+			]));
+		}
+
+		if (deviceList.length) {
+			children.push(E('h3', { 'class': 'sm-section-title' }, _('Switch devices')));
+			children.push(E('div', { 'class': 'sm-grid' }, deviceList.map(deviceCard)));
+		}
+
+		if (portList.length) {
+			children.push(E('h3', { 'class': 'sm-section-title' }, _('Physical ports')));
+			children.push(E('div', { 'class': 'sm-grid' }, portList.map(portCard)));
+		}
+
+		children.push(E('h3', { 'class': 'sm-section-title' }, _('Bridges')));
+
+		if (bridgeList.length)
+			children.push(E('div', { 'class': 'sm-grid' }, bridgeList.map(bridgeCard)));
+		else
+			children.push(emptyState(_('No bridge detected'), null));
+
+		return E('div', { 'class': 'sm-app' }, children);
+	}
+});

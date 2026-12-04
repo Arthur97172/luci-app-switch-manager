@@ -1,0 +1,136 @@
+# Switch Manager translation template.
+# Copyright (C) 2026 Switch Manager contributors
+# This file is distributed under the same license as the package.
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: luci-app-switch-manager 0.1.0\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-04 00:00+0000\n"
+"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"Language-Team: LANGUAGE <LL@li.org>\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+#: root/usr/share/luci/menu.d/luci-app-switch-manager.json
+msgid "Switch Manager"
+msgstr ""
+
+#: root/usr/share/rpcd/acl.d/luci-app-switch-manager.json
+msgid "Grant access to Switch Manager status and configuration"
+msgstr ""
+
+#: htdocs/luci-static/resources/view/switch-manager/overview.js
+msgid "Switch overview"
+msgstr ""
+
+msgid "Detected switches"
+msgstr ""
+
+msgid "Detected"
+msgstr ""
+
+msgid "Physical ports"
+msgstr ""
+
+msgid "Ports"
+msgstr ""
+
+msgid "Bridges"
+msgstr ""
+
+msgid "VLANs"
+msgstr ""
+
+msgid "Connected"
+msgstr ""
+
+msgid "Disconnected"
+msgstr ""
+
+msgid "VLAN filtering"
+msgstr ""
+
+msgid "STP"
+msgstr ""
+
+msgid "Enabled"
+msgstr ""
+
+msgid "Disabled"
+msgstr ""
+
+msgid "Bridge members"
+msgstr ""
+
+msgid "No bridge members"
+msgstr ""
+
+msgid "No bridge detected"
+msgstr ""
+
+msgid "Link status"
+msgstr ""
+
+msgid "Speed"
+msgstr ""
+
+msgid "Duplex"
+msgstr ""
+
+msgid "Bridge"
+msgstr ""
+
+msgid "Full duplex"
+msgstr ""
+
+msgid "Half duplex"
+msgstr ""
+
+msgid "Not detected"
+msgstr ""
+
+msgid "No DSA switch detected"
+msgstr ""
+
+msgid ""
+"This device has no Linux DSA switch. Ethernet interfaces and bridges can "
+"still be inspected, but switch-specific features are unavailable."
+msgstr ""
+
+msgid "Switch devices"
+msgstr ""
+
+msgid "Backend unavailable"
+msgstr ""
+
+msgid "Unable to load switch information."
+msgstr ""
+
+msgid "Retry"
+msgstr ""
+
+msgid "Refresh"
+msgstr ""
+
+#. Format strings: the placeholder is a number, the unit is not translated.
+msgid "%s ports"
+msgstr ""
+
+msgid "%s Gbit/s"
+msgstr ""
+
+msgid "%s Mbit/s"
+msgstr ""
+
+msgid "%s MB/s"
+msgstr ""
+
+msgid "%s KB/s"
+msgstr ""
+
+msgid "%s B/s"
+msgstr ""

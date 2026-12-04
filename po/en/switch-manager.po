@@ -1,0 +1,135 @@
+# English translation for Switch Manager.
+# Copyright (C) 2026 Switch Manager contributors
+# This file is distributed under the same license as the package.
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: luci-app-switch-manager 0.1.0\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-04 00:00+0000\n"
+"PO-Revision-Date: 2026-12-04 00:00+0000\n"
+"Last-Translator: Switch Manager contributors\n"
+"Language-Team: English\n"
+"Language: en\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+msgid "Switch Manager"
+msgstr "Switch Manager"
+
+msgid "Grant access to Switch Manager status and configuration"
+msgstr "Grant access to Switch Manager status and configuration"
+
+msgid "Switch overview"
+msgstr "Switch overview"
+
+msgid "Detected switches"
+msgstr "Detected switches"
+
+msgid "Detected"
+msgstr "Detected"
+
+msgid "Physical ports"
+msgstr "Physical ports"
+
+msgid "Ports"
+msgstr "Ports"
+
+msgid "Bridges"
+msgstr "Bridges"
+
+msgid "VLANs"
+msgstr "VLANs"
+
+msgid "Connected"
+msgstr "Connected"
+
+msgid "Disconnected"
+msgstr "Disconnected"
+
+msgid "VLAN filtering"
+msgstr "VLAN filtering"
+
+msgid "STP"
+msgstr "STP"
+
+msgid "Enabled"
+msgstr "Enabled"
+
+msgid "Disabled"
+msgstr "Disabled"
+
+msgid "Bridge members"
+msgstr "Bridge members"
+
+msgid "No bridge members"
+msgstr "No bridge members"
+
+msgid "No bridge detected"
+msgstr "No bridge detected"
+
+msgid "Link status"
+msgstr "Link status"
+
+msgid "Speed"
+msgstr "Speed"
+
+msgid "Duplex"
+msgstr "Duplex"
+
+msgid "Bridge"
+msgstr "Bridge"
+
+msgid "Full duplex"
+msgstr "Full duplex"
+
+msgid "Half duplex"
+msgstr "Half duplex"
+
+msgid "Not detected"
+msgstr "Not detected"
+
+msgid "No DSA switch detected"
+msgstr "No DSA switch detected"
+
+msgid ""
+"This device has no Linux DSA switch. Ethernet interfaces and bridges can "
+"still be inspected, but switch-specific features are unavailable."
+msgstr ""
+"This device has no Linux DSA switch. Ethernet interfaces and bridges can "
+"still be inspected, but switch-specific features are unavailable."
+
+msgid "Switch devices"
+msgstr "Switch devices"
+
+msgid "Backend unavailable"
+msgstr "Backend unavailable"
+
+msgid "Unable to load switch information."
+msgstr "Unable to load switch information."
+
+msgid "Retry"
+msgstr "Retry"
+
+msgid "Refresh"
+msgstr "Refresh"
+
+msgid "%s ports"
+msgstr "%s ports"
+
+msgid "%s Gbit/s"
+msgstr "%s Gbit/s"
+
+msgid "%s Mbit/s"
+msgstr "%s Mbit/s"
+
+msgid "%s MB/s"
+msgstr "%s MB/s"
+
+msgid "%s KB/s"
+msgstr "%s KB/s"
+
+msgid "%s B/s"
+msgstr "%s B/s"
