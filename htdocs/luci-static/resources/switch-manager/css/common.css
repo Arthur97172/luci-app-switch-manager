@@ -422,6 +422,14 @@
 	color: var(--sm-text);
 }
 
+/* Checkbox rows need flex despite the block rule above; themes also add
+ * margins to checkbox inputs, which pushed the box off the text baseline. */
+.sm-field label.sm-check {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+}
+
 .sm-field input[type="text"] {
 	width: 100%;
 	min-height: 44px;
@@ -457,6 +465,12 @@
 	flex: none;
 	width: 18px;
 	height: 18px;
+	margin: 0;
+	padding: 0;
+}
+
+.sm-check > span {
+	line-height: 1.25;
 }
 
 .sm-dialog-error {
