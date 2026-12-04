@@ -31,7 +31,14 @@ function fail(code, message, params) {
 
 function call(fn) {
 	try {
-		return fn();
+		let value = fn();
+
+		// Handlers return either an already formed error envelope or raw data.
+		// Wrap raw successes so every ubus response has the same shape.
+		if (type(value) == 'object' && value != null && value.status != null)
+			return value;
+
+		return ok(value);
 	}
 	catch (e) {
 		return fail('internal.error', 'Internal backend error');
