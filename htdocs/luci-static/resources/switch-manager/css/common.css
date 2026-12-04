@@ -12,7 +12,7 @@
 	--sm-radius-sm: 10px;
 	--sm-border: var(--border-color, rgba(127, 127, 127, 0.28));
 	--sm-surface: var(--background-color-high, rgba(127, 127, 127, 0.07));
-	--sm-surface-strong: var(--background-color, transparent);
+	--sm-surface-strong: var(--background-color, var(--background-color-high, #fff));
 	--sm-text: var(--text-color, inherit);
 	--sm-text-low: var(--text-color-low, rgba(127, 127, 127, 0.85));
 	--sm-accent: var(--main-color, #2b7abf);

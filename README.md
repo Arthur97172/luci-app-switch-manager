@@ -6,7 +6,7 @@
 
 页面位于 **网络 → 交换机管理**（概览，`admin/network/switch-manager`）、**网络 → 端口管理**（`admin/network/switch-manager-ports`）、**网络 → 网桥管理**（`admin/network/switch-manager-bridges`）、**网络 → VLAN 管理**（`admin/network/switch-manager-vlans`）、**网络 → 流量统计**（`admin/network/switch-manager-statistics`）与 **网络 → 端口隔离**（`admin/network/switch-manager-isolation`）。
 
-> **当前状态：** 0.6.0 提供设备发现、概览、端口管理、网桥管理、VLAN 管理、流量统计与端口隔离。VLAN 页面以矩阵方式编辑端口成员，支持带标签、不带标签（PVID）和不参与；流量统计页面每 2 秒读取内核 64 位计数，计算 RX/TX 速率并绘制趋势；端口隔离页面切换 Linux 网桥端口隔离，并明确说明不声称提供硬件卸载；网桥表单支持 STP 与 IGMP 监听。所有配置变更先校验、备份，再通过服务端计时器等待确认，超时自动回滚。已在 OpenWrt 25.12 上完成安装、RPC、页面与移动端浏览器流程验证（使用 `dummy0` 测试网桥）；真实 DSA 交换机上的端口与 VLAN 行为仍需设备验证。
+> **当前状态：** 0.7.0 提供设备发现、概览、端口管理、网桥管理、VLAN 管理、流量统计与端口隔离。VLAN 页面以矩阵方式编辑端口成员，支持带标签、不带标签（PVID）和不参与；流量统计页面每 2 秒读取内核 64 位计数，计算 RX/TX 速率并绘制趋势；端口隔离页面切换 Linux 网桥端口隔离，并明确说明不声称提供硬件卸载；网桥表单支持 STP 与 IGMP 监听。所有配置变更先校验、备份，再通过服务端计时器等待确认，超时自动回滚。已在 OpenWrt 25.12 上完成安装、RPC、页面与移动端浏览器流程验证（使用 `dummy0` 测试网桥）；在 Bootstrap 与 Argon 3.2.0 的浅色/深色外观、英文/简体中文以及 320–1440 像素宽度下逐页验证，对话框在窄屏为底部抽屉、宽屏为居中，并适配安全区域；真实 DSA 交换机上的端口与 VLAN 行为仍需设备验证。
 
 ## 安装
 
@@ -73,7 +73,7 @@ make package/luci-app-switch-manager/compile V=s
 
 - OpenWrt 24.10.x（opkg / ipk）。
 - OpenWrt 25.12.x（apk）。
-- 主题：`luci-theme-bootstrap`、`luci-theme-argon` 2.x / 3.x，自动适配浅色与深色外观，无独立主题开关。
+- 主题：`luci-theme-bootstrap` 与 `luci-theme-argon` 3.x 已在浅色/深色外观下逐页验证；`luci-theme-argon` 2.x 未在 OpenWrt 25.12 的软件源中提供，本版本未能在真机验证，仅沿用同一套 `sm-` 前缀主题变量与回退样式，不做兼容性承诺。无独立主题开关，自动跟随 LuCI 外观。
 - 语言：English / 简体中文，跟随 LuCI 语言设置；缺失翻译回退英文。
 - 与 `luci-app-sqm`、`firewall4`、netifd 及原生 LuCI 网络配置共存；不修改防火墙，不操作 SQM，不直接写交换机 ASIC。
 
