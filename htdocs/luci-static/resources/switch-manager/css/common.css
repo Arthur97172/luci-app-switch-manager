@@ -749,6 +749,7 @@
 	border-radius: 8px;
 	font-size: 0.72rem;
 	font-weight: 600;
+	line-height: 1.25;
 	cursor: pointer;
 }
 
@@ -768,6 +769,11 @@
 	border-color: color-mix(in srgb, var(--sm-warn) 50%, transparent);
 	background: color-mix(in srgb, var(--sm-warn) 15%, transparent);
 	color: var(--sm-warn);
+}
+
+.sm-cell-label,
+.sm-cell-pvid {
+	line-height: 1.25;
 }
 
 .sm-cell-pvid {
