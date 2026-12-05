@@ -95,8 +95,10 @@ export function snapshot(names) {
 		previous[name] = { at: now, counters: raw };
 
 		push(ports, {
-			id: `dsa:port:${name}`,
-			provider: 'dsa',
+			// Neutral identity: the caller annotates the owning switch
+			// provider and its final id.
+			id: `port:${name}`,
+			provider: null,
 			name: name,
 			counters: counters,
 			rates: rates,

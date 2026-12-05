@@ -21,7 +21,7 @@ function feature(state, confidence, evidence, provider) {
 export function global() {
 	let bridge_list = bridges.list();
 	let first = length(bridge_list) > 0 ? bridge_list[0] : null;
-	let devices = read_sources.devices();
+	let dsa_devices = read_sources.devices_for('dsa');
 	let linkinfo = first != null ? links.by_name(first.name)?.linkinfo?.info_data : null;
 	let isolation_supported = false;
 
@@ -31,7 +31,7 @@ export function global() {
 				isolation_supported = true;
 
 	let out = {
-		dsa: devices.length > 0
+		dsa: dsa_devices.length > 0
 			? feature('supported', 'high', 'sysfs:phys_switch_id', 'dsa')
 			: feature('unsupported', 'high', 'sysfs:phys_switch_id absent', 'dsa'),
 		vlanFiltering: first != null
@@ -55,13 +55,13 @@ export function global() {
 };
 
 export function providers() {
-	let devices = read_sources.devices();
+	let dsa_devices = read_sources.devices_for('dsa');
 
 	return [
 		{
 			name: 'dsa',
-			available: devices.length > 0,
-			reason: devices.length > 0 ? null : 'no DSA attributes'
+			available: dsa_devices.length > 0,
+			reason: dsa_devices.length > 0 ? null : 'no DSA attributes'
 		},
 		{ name: 'ip', available: util.command_exists('ip') },
 		{ name: 'rtnl', available: true },
@@ -82,15 +82,21 @@ export function switching() {
 
 function device_capabilities(dev) {
 	let has_ports = length(dev.ports) > 0;
+	let provider = dev.provider ?? 'dsa';
+	let switch_evidence = provider == 'ssdk' ? 'of:qcom,id' : 'sysfs:phys_switch_id';
+	let port_evidence = provider == 'ssdk' ? 'of:qcom,id+sysfs' : 'sysfs:phys_port_name';
+	let detail_evidence = provider == 'ssdk'
+		? 'sysfs+ubus.network.device+ethtool+ssdk_sh'
+		: 'sysfs+ubus.network.device+ethtool';
 
 	return {
-		switch: feature('supported', 'high', 'sysfs:phys_switch_id', 'dsa'),
+		switch: feature('supported', 'high', switch_evidence, provider),
 		ports: has_ports
-			? feature('supported', 'high', 'sysfs:phys_port_name', 'dsa')
-			: feature('unknown', 'low', 'no user ports', 'dsa'),
+			? feature('supported', 'high', port_evidence, provider)
+			: feature('unknown', 'low', 'no user ports', provider),
 		portDetails: has_ports
-			? feature('supported', 'high', 'sysfs+ubus.network.device+ethtool', 'dsa')
-			: feature('unknown', 'low', 'no user ports', 'dsa'),
+			? feature('supported', 'high', detail_evidence, provider)
+			: feature('unknown', 'low', 'no user ports', provider),
 		statistics: has_ports
 			? feature('supported', 'high', 'sysfs:statistics', 'sysfs')
 			: feature('unknown', 'low', 'no user ports', 'sysfs')
@@ -122,8 +128,8 @@ export function per_port() {
 	for (let dev in read_sources.devices())
 		for (let name in dev.ports)
 			out[name] = {
-				id: `dsa:port:${name}`,
-				provider: 'dsa',
+				id: `${dev.provider ?? 'dsa'}:port:${name}`,
+				provider: dev.provider ?? 'dsa',
 				deviceId: dev.id,
 				eee: feature('unknown', 'low', 'not probed', null),
 				adminState: feature(

@@ -4,6 +4,7 @@
 'require switch-manager.js.api as api';
 'require switch-manager.js.helpers as helpers';
 'require switch-manager.js.capabilities as capabilities';
+'require switch-manager.js.notices as notices';
 
 function loadStyles() {
 	[ 'common.css', 'responsive.css' ].forEach(function(name) {
@@ -61,6 +62,14 @@ function detailSection(title, rows) {
 
 function detailView(details) {
 	var children = [];
+
+	if (details.switchPort != null) {
+		var sdk = details.ssdk || {};
+
+		children.push(detailSection(_('Switch'), [
+			].concat(kv(_('Switch port'), details.switchPort))
+			 .concat(kv(_('Interface mode'), sdk.interfaceMode))));
+	}
 
 	children.push(detailSection(_('PHY'), [
 		].concat(kv(_('PHY address'), details.phy && details.phy.address))
@@ -229,6 +238,11 @@ return view.extend({
 				E('p', {}, _('No switch management provider was detected. Ethernet interfaces and bridges can still be inspected, but switch-specific features are unavailable.'))
 			]));
 		}
+
+		var readOnlyNotice = notices.readOnly(capData, status);
+
+		if (readOnlyNotice)
+			children.push(readOnlyNotice);
 
 		if (ports.length)
 			children.push(E('div', { 'class': 'sm-grid' }, ports.map(portCard)));

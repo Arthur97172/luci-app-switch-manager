@@ -276,6 +276,10 @@
 	border-left: 3px solid var(--sm-warn);
 }
 
+.sm-notice-info {
+	border-left-color: var(--sm-accent);
+}
+
 .sm-error {
 	border-left: 3px solid var(--sm-danger);
 }

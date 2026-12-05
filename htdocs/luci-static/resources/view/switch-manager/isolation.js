@@ -5,6 +5,7 @@
 'require switch-manager.js.dialog as dialog';
 'require switch-manager.js.pending as pending';
 'require switch-manager.js.flow as flow';
+'require switch-manager.js.notices as notices';
 
 function loadStyles() {
 	[ 'common.css', 'responsive.css' ].forEach(function(name) {
@@ -69,12 +70,14 @@ return view.extend({
 		return Promise.all([
 			api.status().catch(function() { return null; }),
 			api.isolation('').catch(function() { return null; }),
-			api.ports().catch(function() { return null; })
+			api.ports().catch(function() { return null; }),
+			api.capabilities().catch(function() { return null; })
 		]).then(function(results) {
 			return {
 				status: results[0],
 				isolation: results[1],
-				ports: results[2]
+				ports: results[2],
+				capabilities: results[3]
 			};
 		});
 	},
@@ -111,6 +114,13 @@ return view.extend({
 
 		if (status.pending)
 			children.push(pending.banner(status.pending));
+
+		var readOnlyNotice = notices.readOnly(
+			data.capabilities && data.capabilities.status === 'ok' ? data.capabilities.data : null,
+			status);
+
+		if (readOnlyNotice)
+			children.push(readOnlyNotice);
 
 		children.push(E('div', { 'class': 'sm-notice' }, [
 			E('strong', {}, _('Linux bridge isolation')),

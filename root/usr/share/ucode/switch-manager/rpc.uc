@@ -15,7 +15,7 @@ import * as capabilities from 'switch-manager.capabilities';
 import * as config from 'switch-manager.config';
 
 const API_VERSION = 1;
-const BACKEND_VERSION = '1.2.0';
+const BACKEND_VERSION = '1.3.0';
 
 function ok(data) {
 	return { status: 'ok', api: API_VERSION, data: data };
@@ -115,7 +115,7 @@ function get_status() {
 	let warnings = [];
 
 	if (length(devices) == 0)
-		push(warnings, 'no_dsa_switch');
+		push(warnings, 'no_switch');
 
 	let pending = config.pending();
 
@@ -188,9 +188,15 @@ const methods = {
 	getDevices: {
 		call: function() {
 			return call(function() {
+				let others = [];
+
+				for (let iface in discovery.other_interfaces())
+					if (!providers.owns(iface.name))
+						push(others, iface);
+
 				return {
 					devices: providers.devices(),
-					otherInterfaces: discovery.other_interfaces()
+					otherInterfaces: others
 				};
 			});
 		}

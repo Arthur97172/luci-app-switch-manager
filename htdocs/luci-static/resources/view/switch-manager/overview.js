@@ -4,6 +4,7 @@
 'require switch-manager.js.api as api';
 'require switch-manager.js.helpers as helpers';
 'require switch-manager.js.capabilities as capabilities';
+'require switch-manager.js.notices as notices';
 
 function loadStyles() {
 	[ 'common.css', 'responsive.css' ].forEach(function(name) {
@@ -193,6 +194,11 @@ return view.extend({
 				E('p', {}, _('No switch management provider was detected. Ethernet interfaces and bridges can still be inspected, but switch-specific features are unavailable.'))
 			]));
 		}
+
+		var readOnlyNotice = notices.readOnly(capData, status);
+
+		if (readOnlyNotice)
+			children.push(readOnlyNotice);
 
 		if (deviceList.length) {
 			children.push(E('h3', { 'class': 'sm-section-title' }, _('Switch devices')));

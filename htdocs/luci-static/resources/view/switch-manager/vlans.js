@@ -5,6 +5,7 @@
 'require switch-manager.js.dialog as dialog';
 'require switch-manager.js.pending as pending';
 'require switch-manager.js.flow as flow';
+'require switch-manager.js.notices as notices';
 
 function loadStyles() {
 	[ 'common.css', 'responsive.css' ].forEach(function(name) {
@@ -97,13 +98,15 @@ return view.extend({
 			api.status().catch(function() { return null; }),
 			api.bridges().catch(function() { return null; }),
 			api.vlans('').catch(function() { return null; }),
-			api.ports().catch(function() { return null; })
+			api.ports().catch(function() { return null; }),
+			api.capabilities().catch(function() { return null; })
 		]).then(function(results) {
 			return {
 				status: results[0],
 				bridges: results[1],
 				vlans: results[2],
-				ports: results[3]
+				ports: results[3],
+				capabilities: results[4]
 			};
 		});
 	},
@@ -146,6 +149,13 @@ return view.extend({
 
 		if (status.pending)
 			children.push(pending.banner(status.pending));
+
+		var readOnlyNotice = notices.readOnly(
+			data.capabilities && data.capabilities.status === 'ok' ? data.capabilities.data : null,
+			status);
+
+		if (readOnlyNotice)
+			children.push(readOnlyNotice);
 
 		if (!devices.length || !bridgeList.length) {
 			children.push(E('div', { 'class': 'sm-empty' }, [

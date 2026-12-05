@@ -4,10 +4,10 @@
 #
 msgid ""
 msgstr ""
-"Project-Id-Version: luci-app-switch-manager 1.2.0\n"
+"Project-Id-Version: luci-app-switch-manager 1.3.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-04 00:00+0000\n"
-"PO-Revision-Date: 2026-12-04 00:00+0000\n"
+"POT-Creation-Date: 2026-12-05 00:00+0000\n"
+"PO-Revision-Date: 2026-12-05 00:00+0000\n"
 "Last-Translator: Switch Manager contributors\n"
 "Language-Team: Simplified Chinese\n"
 "Language: zh_Hans\n"
@@ -448,3 +448,18 @@ msgstr "EEE"
 
 msgid "Unsupported"
 msgstr "不支持"
+
+msgid "Read-only switch provider"
+msgstr "只读交换机提供程序"
+
+msgid "%s reports switch hardware, but the switch ASIC is not configured by this application. VLAN, PVID and isolation changes use Linux bridges and UCI."
+msgstr "%s 报告交换机硬件信息，但本应用不配置交换机 ASIC。VLAN、PVID 与端口隔离更改通过 Linux 网桥和 UCI 完成。"
+
+msgid "Switch"
+msgstr "交换机"
+
+msgid "Switch port"
+msgstr "交换机端口"
+
+msgid "Interface mode"
+msgstr "接口模式"

@@ -107,7 +107,9 @@ function speed_from(value) {
 	return n > 0 ? n : null;
 }
 
-function port_summary(entry) {
+function port_summary(entry, meta) {
+	meta = meta ?? {};
+
 	let name = entry.ifname;
 	let status = device_status(name) ?? {};
 	let operstate = lc(util.sysfs(name, 'operstate') ?? '');
@@ -128,13 +130,13 @@ function port_summary(entry) {
 	let link = carrier == '1' || operstate == 'up';
 
 	return {
-		id: `dsa:port:${name}`,
-		provider: 'dsa',
+		id: meta.id ?? `dsa:port:${name}`,
+		provider: meta.provider ?? 'dsa',
 		name: name,
-		label: util.sysfs(name, 'phys_port_name') ?? name,
+		label: meta.label ?? util.sysfs(name, 'phys_port_name') ?? name,
 		ifindex: entry.ifindex ?? null,
-		deviceId: null,
-		kind: 'dsa_port',
+		deviceId: meta.deviceId ?? null,
+		kind: meta.kind ?? 'dsa_port',
 		link: link,
 		operstate: operstate != '' ? uc(operstate) : (link ? 'UP' : 'DOWN'),
 		speed: speed,
@@ -179,8 +181,20 @@ export function find(name) {
 	return null;
 };
 
-export function details(name) {
-	let port = find(name);
+// Build one port summary for a netdev that another provider owns. The caller
+// supplies the provider identity and label; the sysfs and ubus reads are the
+// same as for DSA ports.
+export function summary_for(name, meta) {
+	let entry = links.by_name(name);
+
+	if (entry == null)
+		return null;
+
+	return port_summary(entry, meta);
+};
+
+export function details(name, meta) {
+	let port = meta != null ? summary_for(name, meta) : find(name);
 
 	if (port == null)
 		return null;
