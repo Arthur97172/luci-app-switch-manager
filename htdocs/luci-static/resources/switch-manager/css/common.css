@@ -461,8 +461,15 @@
 	font-size: 0.85rem;
 }
 
-.sm-check input {
+/* Argon nudges a checkbox that is a direct child of a label with
+ * `position: relative; top: 0.4rem; right: 0.2rem` for its own layout; that
+ * pushes the box off the text line inside our flex rows. Zero the offsets but
+ * keep `position: relative`: Bootstrap anchors its ::before box on it. */
+.sm-check input[type="checkbox"] {
 	flex: none;
+	position: relative;
+	top: 0;
+	right: auto;
 	width: 18px;
 	height: 18px;
 	margin: 0;
@@ -993,10 +1000,15 @@
 	font-size: 0.85rem;
 }
 
-.sm-isolation-row input {
+.sm-isolation-row input[type="checkbox"] {
 	flex: none;
+	position: relative;
+	top: 0;
+	right: auto;
 	width: 18px;
 	height: 18px;
+	margin: 0;
+	padding: 0;
 }
 
 .sm-isolation-name {
