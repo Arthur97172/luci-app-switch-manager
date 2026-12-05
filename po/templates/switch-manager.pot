@@ -4,7 +4,7 @@
 #
 msgid ""
 msgstr ""
-"Project-Id-Version: luci-app-switch-manager 1.0.0\n"
+"Project-Id-Version: luci-app-switch-manager 1.1.0\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-12-04 00:00+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
@@ -97,12 +97,12 @@ msgstr ""
 msgid "Not detected"
 msgstr ""
 
-msgid "No DSA switch detected"
+msgid "No switch detected"
 msgstr ""
 
 msgid ""
-"This device has no Linux DSA switch. Ethernet interfaces and bridges can "
-"still be inspected, but switch-specific features are unavailable."
+"No switch management provider was detected. Ethernet interfaces and bridges "
+"can still be inspected, but switch-specific features are unavailable."
 msgstr ""
 
 msgid "Switch devices"
@@ -216,7 +216,7 @@ msgstr ""
 msgid "No physical ports detected"
 msgstr ""
 
-msgid "No DSA switch ports were found on this device."
+msgid "No switch ports were found on this device."
 msgstr ""
 
 msgid "Add bridge"
@@ -289,9 +289,6 @@ msgid "VLAN"
 msgstr ""
 
 msgid "VLAN matrix"
-msgstr ""
-
-msgid "Bridge"
 msgstr ""
 
 msgid "Tagged"

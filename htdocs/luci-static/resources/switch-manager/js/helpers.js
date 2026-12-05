@@ -63,15 +63,10 @@ function formatCount(value) {
 	return String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ',');
 }
 
-function bridgeHasWarning(status) {
-	return status && status.warnings && status.warnings.indexOf('no_dsa_switch') !== -1;
-}
-
 return baseclass.extend({
 	speedLabel: speedLabel,
 	duplexLabel: duplexLabel,
 	rateLabel: rateLabel,
 	formatBytes: formatBytes,
-	formatCount: formatCount,
-	bridgeHasWarning: bridgeHasWarning
+	formatCount: formatCount
 });

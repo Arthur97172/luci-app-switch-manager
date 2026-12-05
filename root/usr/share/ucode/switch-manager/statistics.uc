@@ -95,6 +95,8 @@ export function snapshot(names) {
 		previous[name] = { at: now, counters: raw };
 
 		push(ports, {
+			id: `dsa:port:${name}`,
+			provider: 'dsa',
 			name: name,
 			counters: counters,
 			rates: rates,

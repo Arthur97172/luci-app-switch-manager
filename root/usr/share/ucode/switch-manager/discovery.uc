@@ -74,6 +74,7 @@ export function devices() {
 		if (!groups[key]) {
 			groups[key] = {
 				id: `dsa:${key}`,
+				provider: 'dsa',
 				switchId: switch_id || null,
 				driver: util.driver(entry.ifname),
 				model: null,

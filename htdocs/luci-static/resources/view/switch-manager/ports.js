@@ -3,6 +3,7 @@
 'require view';
 'require switch-manager.js.api as api';
 'require switch-manager.js.helpers as helpers';
+'require switch-manager.js.capabilities as capabilities';
 
 function loadStyles() {
 	[ 'common.css', 'responsive.css' ].forEach(function(name) {
@@ -195,9 +196,10 @@ return view.extend({
 
 		return Promise.all([
 			api.status().catch(function() { return null; }),
-			api.ports().catch(function() { return null; })
+			api.ports().catch(function() { return null; }),
+			api.capabilities().catch(function() { return null; })
 		]).then(function(results) {
-			return { status: results[0], ports: results[1] };
+			return { status: results[0], ports: results[1], capabilities: results[2] };
 		});
 	},
 
@@ -208,6 +210,7 @@ return view.extend({
 			return errorView();
 
 		var ports = data.ports && data.ports.status === 'ok' ? data.ports.data.ports : [];
+		var capData = data.capabilities && data.capabilities.status === 'ok' ? data.capabilities.data : null;
 		var children = [];
 
 		children.push(E('div', { 'class': 'sm-header' }, [
@@ -220,10 +223,10 @@ return view.extend({
 			}, _('Refresh'))
 		]));
 
-		if (status.warnings && status.warnings.indexOf('no_dsa_switch') !== -1) {
+		if (capabilities.known(capData, status) && !capabilities.hasSwitch(capData, status)) {
 			children.push(E('div', { 'class': 'sm-notice' }, [
-				E('strong', {}, _('No DSA switch detected')),
-				E('p', {}, _('This device has no Linux DSA switch. Ethernet interfaces and bridges can still be inspected, but switch-specific features are unavailable.'))
+				E('strong', {}, _('No switch detected')),
+				E('p', {}, _('No switch management provider was detected. Ethernet interfaces and bridges can still be inspected, but switch-specific features are unavailable.'))
 			]));
 		}
 
@@ -231,7 +234,7 @@ return view.extend({
 			children.push(E('div', { 'class': 'sm-grid' }, ports.map(portCard)));
 		else
 			children.push(emptyState(_('No physical ports detected'),
-				_('No DSA switch ports were found on this device.')));
+				_('No switch ports were found on this device.')));
 
 		return E('div', { 'class': 'sm-app' }, children);
 	}

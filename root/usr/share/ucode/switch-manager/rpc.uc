@@ -16,7 +16,7 @@ import * as capabilities from 'switch-manager.capabilities';
 import * as config from 'switch-manager.config';
 
 const API_VERSION = 1;
-const BACKEND_VERSION = '1.0.0';
+const BACKEND_VERSION = '1.1.0';
 
 function ok(data) {
 	return { status: 'ok', api: API_VERSION, data: data };
@@ -123,6 +123,7 @@ function get_status() {
 	return {
 		backend: { available: true, version: BACKEND_VERSION, api: API_VERSION },
 		release: release_info(),
+		switching: capabilities.switching(devices),
 		devices: length(devices),
 		ports: { total: length(port_list), up: up, down: length(port_list) - up },
 		bridges: length(bridge_list),

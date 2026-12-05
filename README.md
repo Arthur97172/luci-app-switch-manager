@@ -6,7 +6,7 @@
 
 六个页面位于 **网络 → 交换机管理**，以标签页形式呈现：概览（`admin/network/switch-manager/overview`）、端口管理（`admin/network/switch-manager/ports`）、网桥管理（`admin/network/switch-manager/bridges`）、VLAN 管理（`admin/network/switch-manager/vlans`）、流量统计（`admin/network/switch-manager/statistics`）与端口隔离（`admin/network/switch-manager/isolation`）。父级菜单 `admin/network/switch-manager` 打开时进入概览。
 
-> **当前状态：** 1.0.0 提供设备发现、概览、端口管理、网桥管理、VLAN 管理、流量统计与端口隔离，六个页面统一为 **网络 → 交换机管理** 下的标签页。VLAN 页面以矩阵方式编辑端口成员，支持带标签、不带标签（PVID）和不参与；流量统计页面每 2 秒读取内核 64 位计数，计算 RX/TX 速率并绘制趋势；端口隔离页面切换 Linux 网桥端口隔离，并明确说明不声称提供硬件卸载；网桥表单支持 STP 与 IGMP 监听。所有配置变更先校验、备份，再通过服务端计时器等待确认，超时自动回滚。已在 OpenWrt 25.12 上完成安装、RPC、页面与移动端浏览器流程验证（使用 `dummy0` 测试网桥）；在 Bootstrap 与 Argon 3.2.0 的浅色/深色外观、英文/简体中文以及 320–1440 像素宽度下逐页验证，对话框在窄屏为底部抽屉、宽屏为居中，并适配安全区域；已用 Release 产物在 25.12 上完成安装、0.7.0 → 0.8.0-r2 升级验证，并在此前版本上完成卸载验证。另在 OpenWrt 24.10.8 的 x86_64 rootfs 运行时环境中验证了页面加载、RPC、英文/中文界面与浅色/深色外观，并据此处发现的 24.10 ucode 语法差异修正了后端导出函数。六个页面作为单一菜单项下的标签页呈现（0.8.1 修复了此前各自出现在“网络”菜单中的问题），已在 25.12 真机与 24.10.8 运行时环境中验证。另在 OpenWrt 24.10-SNAPSHOT（ipq95xx）真机上用 Release 的 ipk 完成安装与中文语言包验证：RPC 全部方法可用，六个页面在 Argon 3.2.0 与 Bootstrap 的浅色/深色外观、英文/简体中文以及 320/390 像素宽度下逐页正常，流量统计从内核读取 LAN 口 eth2/eth3 的实时速率，安装前后 `/etc/config/network` 与防火墙规则未变化。该设备本身没有 DSA 交换机，真实 DSA 硬件上的端口、VLAN 与隔离仍待相应设备验证。
+> **当前状态：** 1.1.0 在 1.0.0 基础上把能力检测接入了界面：概览、端口管理和网桥管理页不再硬编码 DSA 提示，而是根据后端上报的交换机提供者状态显示通用空态；设备、端口和统计响应新增 `provider` 与规范化 ID 字段，原有字段保持不变。1.0.0 提供设备发现、概览、端口管理、网桥管理、VLAN 管理、流量统计与端口隔离，六个页面统一为 **网络 → 交换机管理** 下的标签页。VLAN 页面以矩阵方式编辑端口成员，支持带标签、不带标签（PVID）和不参与；流量统计页面每 2 秒读取内核 64 位计数，计算 RX/TX 速率并绘制趋势；端口隔离页面切换 Linux 网桥端口隔离，并明确说明不声称提供硬件卸载；网桥表单支持 STP 与 IGMP 监听。所有配置变更先校验、备份，再通过服务端计时器等待确认，超时自动回滚。已在 OpenWrt 25.12 上完成安装、RPC、页面与移动端浏览器流程验证（使用 `dummy0` 测试网桥）；在 Bootstrap 与 Argon 3.2.0 的浅色/深色外观、英文/简体中文以及 320–1440 像素宽度下逐页验证，对话框在窄屏为底部抽屉、宽屏为居中，并适配安全区域；已用 Release 产物在 25.12 上完成安装、0.7.0 → 0.8.0-r2 升级验证，并在此前版本上完成卸载验证。另在 OpenWrt 24.10.8 的 x86_64 rootfs 运行时环境中验证了页面加载、RPC、英文/中文界面与浅色/深色外观，并据此处发现的 24.10 ucode 语法差异修正了后端导出函数。六个页面作为单一菜单项下的标签页呈现（0.8.1 修复了此前各自出现在“网络”菜单中的问题），已在 25.12 真机与 24.10.8 运行时环境中验证。另在 OpenWrt 24.10-SNAPSHOT（ipq95xx）真机上用 Release 的 ipk 完成安装与中文语言包验证：RPC 全部方法可用，六个页面在 Argon 3.2.0 与 Bootstrap 的浅色/深色外观、英文/简体中文以及 320/390 像素宽度下逐页正常，流量统计从内核读取 LAN 口 eth2/eth3 的实时速率，安装前后 `/etc/config/network` 与防火墙规则未变化。该设备本身没有 DSA 交换机，真实 DSA 硬件上的端口、VLAN 与隔离仍待相应设备验证；Qualcomm SSDK 等非 DSA 交换机后端尚未实现。1.1.0 已直接部署到一台 OpenWrt SNAPSHOT（qualcommbe/ipq95xx、Argon 3.2.0）设备：`getStatus` 与 `getCapabilities` 正常响应，非法 RPC 输入被拒绝，概览与网桥页面在英文/简体中文、浅色/深色外观及 390 像素宽度下正常渲染，端口页面在相同宽度下以英文正常渲染。该设备没有 DSA 交换机，因此页面显示提供者提示而不是交换机端口。
 
 ## 安装
 
@@ -55,7 +55,7 @@ make package/luci-app-switch-manager/compile V=s
 功能：
 
 - **设备发现**：综合 `/sys/class/net`、DSA sysfs 属性、网桥、驱动与 PHY 信息识别物理端口，区分 DSA 用户端口、CPU/conduit 口、网桥、VLAN、无线与虚拟接口。
-- **能力检测**：按通用 DSA、Linux 网桥、PHY、ethtool 等能力提供者分别报告支持情况；缺省工具不会导致页面崩溃。
+- **能力检测**：按 Linux DSA、Linux 网桥、PHY、ethtool 等能力提供者分别报告支持情况，界面按后端上报的交换机提供者状态渲染空态与不可用提示；缺省工具不会导致页面崩溃。
 - **概览**：交换机数量、已连接/总端口数、网桥数、VLAN 数、设备驱动与型号、端口链路/速率/双工/所属网桥、网桥的 VLAN 过滤与 STP 状态及成员。
 - **端口管理**：逐个物理端口展示链路、速率、双工、自动协商、MTU、所属网桥与 VLAN；展开详情可查看 PHY 地址/驱动/ID、支持及通告的链路模式、EEE 状态（只读；驱动不支持时显示为不支持），以及 64 位 RX/TX 字节、包、错误和丢包计数。
 - **网桥管理**：列出运行中的网桥及成员，创建、修改和删除网桥，配置端口成员、VLAN 过滤、STP 和 IGMP 监听；承载管理地址的网桥受保护，不能在此修改或删除。移动端使用底部抽屉表单。
@@ -63,7 +63,7 @@ make package/luci-app-switch-manager/compile V=s
 - **端口隔离**：通过普通 `config device` 段的 `option isolate` 切换网桥端口的 `brport/isolated`，由 netifd 原生持久化。页面明确说明这是 Linux 网桥隔离，不声称硬件卸载；由于内核网桥只实现 STP，RSTP 报告为不可用。承载管理地址的网桥会显示断开风险提示。
 - **流量统计**：每 2 秒读取各接口的 64 位 RX/TX 字节、包、错误和丢包计数，按计数差与经过时间计算实时速率，并用趋势图显示最近两分钟的变化；页面不可见时暂停轮询，计数器重置或接口消失时不会产生错误速率。没有物理端口的设备会改为显示网桥成员接口，并明确说明。
 - **配置安全**：应用前完整校验；写入前备份 `/etc/config/network`；变更通过 UCI 提交并由 netifd 生效；服务端独立计时器等待确认，浏览器断开或超时后自动恢复原配置；未确认期间拒绝再次应用。
-- **非 DSA 设备**：明确提示没有检测到 Linux DSA 交换机，并继续展示以太网接口与网桥信息，不把普通以太网口伪装成交换机端口。
+- **非 DSA 设备**：明确提示没有检测到交换机管理提供者，并继续展示以太网接口与网桥信息，不把普通以太网口伪装成交换机端口；提示不再把“无交换机”表述为仅缺少 DSA。
 - **RPC**：只读方法 `getStatus`、`getDevices`、`getPorts`、`getPortDetails`、`getCapabilities`、`getBridges`、`getVlans`、`getIsolation`、`getStatistics`、`getLive`；配置方法 `validateConfig`、`backupConfig`、`applyConfig`、`confirmConfig`、`rollbackConfig`，读写权限在 rpcd ACL 中分离。
 - **界面**：自动跟随 LuCI 的浅色/深色主题与语言；移动优先布局，窄屏卡片自动单列。
 
@@ -103,6 +103,7 @@ luci-app-switch-manager/
 │   ├── view/switch-manager/isolation.js
 │   └── switch-manager/
 │       ├── js/api.js
+│       ├── js/capabilities.js
 │       ├── js/helpers.js
 │       ├── js/dialog.js
 │       ├── js/flow.js

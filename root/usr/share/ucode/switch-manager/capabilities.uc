@@ -72,12 +72,77 @@ export function providers() {
 	];
 };
 
+// Switching providers own switch hardware (ports, VLANs, counters). This is
+// separate from `providers()`, which lists the runtime evidence sources the
+// generic backend uses. A provider can be available while detecting no switch:
+// its Linux-side features (bridges) keep working on a board without a switch.
+export function switching(devices) {
+	devices = devices ?? discovery.devices();
+
+	let ids = [];
+
+	for (let dev in devices)
+		push(ids, dev.id);
+
+	return [ {
+		id: 'dsa',
+		name: 'Linux DSA',
+		available: true,
+		switchDetected: length(devices) > 0,
+		status: length(devices) > 0 ? 'ok' : 'not_detected',
+		confidence: 'high',
+		evidence: [ 'sysfs:phys_switch_id', 'sysfs:device/driver' ],
+		version: null,
+		reason: length(devices) > 0 ? null : 'no DSA attributes',
+		devices: ids
+	} ];
+};
+
+function device_capabilities(dev) {
+	let has_ports = length(dev.ports) > 0;
+
+	return {
+		switch: feature('supported', 'high', 'sysfs:phys_switch_id', 'dsa'),
+		ports: has_ports
+			? feature('supported', 'high', 'sysfs:phys_port_name', 'dsa')
+			: feature('unknown', 'low', 'no user ports', 'dsa'),
+		portDetails: has_ports
+			? feature('supported', 'high', 'sysfs+ubus.network.device+ethtool', 'dsa')
+			: feature('unknown', 'low', 'no user ports', 'dsa'),
+		statistics: has_ports
+			? feature('supported', 'high', 'sysfs:statistics', 'sysfs')
+			: feature('unknown', 'low', 'no user ports', 'sysfs')
+	};
+}
+
+export function devices() {
+	let out = {};
+
+	for (let dev in discovery.devices())
+		out[dev.id] = {
+			id: dev.id,
+			provider: dev.provider ?? 'dsa',
+			nativeId: dev.switchId ?? dev.id,
+			driver: dev.driver,
+			model: dev.model,
+			portCount: dev.portCount,
+			confidence: dev.confidence,
+			evidence: dev.evidence,
+			capabilities: device_capabilities(dev)
+		};
+
+	return out;
+};
+
 export function per_port() {
 	let out = {};
 
-	for (let port in discovery.devices())
-		for (let name in port.ports)
+	for (let dev in discovery.devices())
+		for (let name in dev.ports)
 			out[name] = {
+				id: `dsa:port:${name}`,
+				provider: 'dsa',
+				deviceId: dev.id,
 				eee: feature('unknown', 'low', 'not probed', null),
 				adminState: feature(
 					util.stat_is_file(`${util.SYS_NET}/${name}/flags`) ? 'supported' : 'unknown',
@@ -94,6 +159,8 @@ export function all() {
 	return {
 		global: global(),
 		perPort: per_port(),
-		providers: providers()
+		providers: providers(),
+		switching: switching(),
+		devices: devices()
 	};
 };

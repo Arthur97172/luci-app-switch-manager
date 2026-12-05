@@ -3,6 +3,7 @@
 'require view';
 'require switch-manager.js.api as api';
 'require switch-manager.js.helpers as helpers';
+'require switch-manager.js.capabilities as capabilities';
 'require switch-manager.js.dialog as dialog';
 'require switch-manager.js.pending as pending';
 'require switch-manager.js.flow as flow';
@@ -284,13 +285,15 @@ return view.extend({
 			api.status().catch(function() { return null; }),
 			api.bridges().catch(function() { return null; }),
 			api.ports().catch(function() { return null; }),
-			api.devices().catch(function() { return null; })
+			api.devices().catch(function() { return null; }),
+			api.capabilities().catch(function() { return null; })
 		]).then(function(results) {
 			return {
 				status: results[0],
 				bridges: results[1],
 				ports: results[2],
-				devices: results[3]
+				devices: results[3],
+				capabilities: results[4]
 			};
 		});
 	},
@@ -302,6 +305,7 @@ return view.extend({
 			return errorView();
 
 		var bridgeList = data.bridges && data.bridges.status === 'ok' ? data.bridges.data.bridges : [];
+		var capData = data.capabilities && data.capabilities.status === 'ok' ? data.capabilities.data : null;
 		var children = [];
 		var reload = function() { window.location.reload(); };
 		var createPorts = bridgeCandidates(data.devices, data.ports, null);
@@ -327,10 +331,10 @@ return view.extend({
 		if (status.pending)
 			children.push(pending.banner(status.pending));
 
-		if (status.warnings && status.warnings.indexOf('no_dsa_switch') !== -1) {
+		if (capabilities.known(capData, status) && !capabilities.hasSwitch(capData, status)) {
 			children.push(E('div', { 'class': 'sm-notice' }, [
-				E('strong', {}, _('No DSA switch detected')),
-				E('p', {}, _('This device has no Linux DSA switch. Ethernet interfaces and bridges can still be inspected, but switch-specific features are unavailable.'))
+				E('strong', {}, _('No switch detected')),
+				E('p', {}, _('No switch management provider was detected. Ethernet interfaces and bridges can still be inspected, but switch-specific features are unavailable.'))
 			]));
 		}
 

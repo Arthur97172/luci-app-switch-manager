@@ -128,6 +128,8 @@ function port_summary(entry) {
 	let link = carrier == '1' || operstate == 'up';
 
 	return {
+		id: `dsa:port:${name}`,
+		provider: 'dsa',
 		name: name,
 		label: util.sysfs(name, 'phys_port_name') ?? name,
 		ifindex: entry.ifindex ?? null,
