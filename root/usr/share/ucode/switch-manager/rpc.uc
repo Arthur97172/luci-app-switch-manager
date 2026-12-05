@@ -7,16 +7,15 @@
 import * as uci from 'uci';
 import * as util from 'switch-manager.util';
 import * as discovery from 'switch-manager.discovery';
-import * as ports from 'switch-manager.ports';
+import * as providers from 'switch-manager.providers';
 import * as bridges from 'switch-manager.bridges';
 import * as vlans from 'switch-manager.vlans';
 import * as isolation from 'switch-manager.isolation';
-import * as statistics from 'switch-manager.statistics';
 import * as capabilities from 'switch-manager.capabilities';
 import * as config from 'switch-manager.config';
 
 const API_VERSION = 1;
-const BACKEND_VERSION = '1.1.0';
+const BACKEND_VERSION = '1.2.0';
 
 function ok(data) {
 	return { status: 'ok', api: API_VERSION, data: data };
@@ -98,8 +97,8 @@ function vlan_count() {
 }
 
 function get_status() {
-	let devices = discovery.devices();
-	let port_list = ports.list();
+	let devices = providers.devices();
+	let port_list = providers.listPorts();
 	let bridge_list = bridges.list();
 	let up = 0;
 	let names = [];
@@ -111,7 +110,7 @@ function get_status() {
 		push(names, port.name);
 	}
 
-	let traffic = statistics.summary(names);
+	let traffic = providers.summary(names);
 
 	let warnings = [];
 
@@ -123,7 +122,7 @@ function get_status() {
 	return {
 		backend: { available: true, version: BACKEND_VERSION, api: API_VERSION },
 		release: release_info(),
-		switching: capabilities.switching(devices),
+		switching: capabilities.switching(),
 		devices: length(devices),
 		ports: { total: length(port_list), up: up, down: length(port_list) - up },
 		bridges: length(bridge_list),
@@ -150,7 +149,7 @@ function get_status() {
 
 function get_ports() {
 	return {
-		ports: ports.list(),
+		ports: providers.listPorts(),
 		timestamp: util.clock_ms()
 	};
 }
@@ -170,11 +169,11 @@ function get_statistics(names) {
 	else {
 		names = [];
 
-		for (let port in ports.list())
+		for (let port in providers.listPorts())
 			push(names, port.name);
 	}
 
-	let result = statistics.snapshot(names);
+	let result = providers.statistics(names);
 
 	return { ports: result.ports, elapsed: result.elapsed };
 }
@@ -190,7 +189,7 @@ const methods = {
 		call: function() {
 			return call(function() {
 				return {
-					devices: discovery.devices(),
+					devices: providers.devices(),
 					otherInterfaces: discovery.other_interfaces()
 				};
 			});
@@ -212,7 +211,7 @@ const methods = {
 				if (!util.ifname_valid(name))
 					return fail('port.invalid', 'Invalid interface name', { port: name });
 
-				let detail = ports.details(name);
+				let detail = providers.portDetails(name);
 
 				if (detail == null)
 					return fail('port.not_found', 'Port not found', { port: name });
@@ -283,7 +282,7 @@ const methods = {
 			return call(function() {
 				return {
 					timestamp: util.clock_ms(),
-					ports: ports.list(),
+					ports: providers.listPorts(),
 					rates: {},
 					pending: null
 				};

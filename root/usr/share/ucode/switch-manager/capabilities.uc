@@ -5,7 +5,7 @@
 // working control.
 
 import * as util from 'switch-manager.util';
-import * as discovery from 'switch-manager.discovery';
+import * as read_sources from 'switch-manager.providers';
 import * as bridges from 'switch-manager.bridges';
 import * as links from 'switch-manager.links';
 
@@ -21,7 +21,7 @@ function feature(state, confidence, evidence, provider) {
 export function global() {
 	let bridge_list = bridges.list();
 	let first = length(bridge_list) > 0 ? bridge_list[0] : null;
-	let devices = discovery.devices();
+	let devices = read_sources.devices();
 	let linkinfo = first != null ? links.by_name(first.name)?.linkinfo?.info_data : null;
 	let isolation_supported = false;
 
@@ -55,7 +55,7 @@ export function global() {
 };
 
 export function providers() {
-	let devices = discovery.devices();
+	let devices = read_sources.devices();
 
 	return [
 		{
@@ -76,26 +76,8 @@ export function providers() {
 // separate from `providers()`, which lists the runtime evidence sources the
 // generic backend uses. A provider can be available while detecting no switch:
 // its Linux-side features (bridges) keep working on a board without a switch.
-export function switching(devices) {
-	devices = devices ?? discovery.devices();
-
-	let ids = [];
-
-	for (let dev in devices)
-		push(ids, dev.id);
-
-	return [ {
-		id: 'dsa',
-		name: 'Linux DSA',
-		available: true,
-		switchDetected: length(devices) > 0,
-		status: length(devices) > 0 ? 'ok' : 'not_detected',
-		confidence: 'high',
-		evidence: [ 'sysfs:phys_switch_id', 'sysfs:device/driver' ],
-		version: null,
-		reason: length(devices) > 0 ? null : 'no DSA attributes',
-		devices: ids
-	} ];
+export function switching() {
+	return read_sources.descriptors();
 };
 
 function device_capabilities(dev) {
@@ -118,7 +100,7 @@ function device_capabilities(dev) {
 export function devices() {
 	let out = {};
 
-	for (let dev in discovery.devices())
+	for (let dev in read_sources.devices())
 		out[dev.id] = {
 			id: dev.id,
 			provider: dev.provider ?? 'dsa',
@@ -137,7 +119,7 @@ export function devices() {
 export function per_port() {
 	let out = {};
 
-	for (let dev in discovery.devices())
+	for (let dev in read_sources.devices())
 		for (let name in dev.ports)
 			out[name] = {
 				id: `dsa:port:${name}`,
