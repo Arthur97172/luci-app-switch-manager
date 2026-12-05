@@ -172,11 +172,17 @@ function makeCard(target) {
 		head,
 		E('div', { 'class': 'sm-traffic-rates' }, [
 			E('div', { 'class': 'sm-traffic-rate' }, [
-				E('span', { 'class': 'sm-traffic-label' }, _('RX rate')),
+				E('span', { 'class': 'sm-traffic-label' }, [
+					E('span', { 'class': 'sm-swatch sm-swatch-rx', 'aria-hidden': 'true' }),
+					_('RX rate')
+				]),
 				rxRate
 			]),
 			E('div', { 'class': 'sm-traffic-rate' }, [
-				E('span', { 'class': 'sm-traffic-label' }, _('TX rate')),
+				E('span', { 'class': 'sm-traffic-label' }, [
+					E('span', { 'class': 'sm-swatch sm-swatch-tx', 'aria-hidden': 'true' }),
+					_('TX rate')
+				]),
 				txRate
 			])
 		]),

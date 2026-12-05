@@ -867,9 +867,27 @@
 }
 
 .sm-traffic-label {
-	display: block;
+	display: flex;
+	align-items: center;
+	gap: 6px;
 	font-size: 0.7rem;
 	color: var(--sm-text-low);
+}
+
+/* Swatch matches the trend stroke so each rate value is tied to its curve. */
+.sm-swatch {
+	flex: none;
+	width: 14px;
+	height: 3px;
+	border-radius: 2px;
+}
+
+.sm-swatch-rx {
+	background: var(--sm-accent);
+}
+
+.sm-swatch-tx {
+	background: var(--sm-warn);
 }
 
 .sm-traffic-value {
