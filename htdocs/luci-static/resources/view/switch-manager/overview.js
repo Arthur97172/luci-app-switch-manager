@@ -166,14 +166,6 @@ return view.extend({
 			}, _('Refresh'))
 		]));
 
-		if (status.release && status.release.description) {
-			children.push(E('div', { 'class': 'sm-release' }, [
-				status.release.model || status.release.board || '',
-				' · ',
-				status.release.description
-			]));
-		}
-
 		children.push(E('div', { 'class': 'sm-stats' }, [
 			statCard(_('Detected switches'), status.devices),
 			statCard(_('Ports'), status.ports.up + ' / ' + status.ports.total, _('Connected')),

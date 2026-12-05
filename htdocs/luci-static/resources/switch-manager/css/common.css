@@ -63,13 +63,6 @@
 	color: var(--sm-text-low);
 }
 
-.sm-release {
-	margin: -6px 0 14px;
-	font-size: 0.78rem;
-	color: var(--sm-text-low);
-	overflow-wrap: anywhere;
-}
-
 .sm-section-title {
 	margin: 20px 0 10px;
 	font-size: 0.95rem;
