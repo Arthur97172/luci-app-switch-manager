@@ -171,6 +171,20 @@ return view.extend({
 			}, _('Refresh'))
 		]));
 
+		// Provider notices sit directly below the title bar, at the top of the
+		// page content, matching the ports, bridges, VLAN and isolation pages.
+		if (capabilities.known(capData, status) && !capabilities.hasSwitch(capData, status)) {
+			children.push(E('div', { 'class': 'sm-notice' }, [
+				E('strong', {}, _('No switch detected')),
+				E('p', {}, _('No switch management provider was detected. Ethernet interfaces and bridges can still be inspected, but switch-specific features are unavailable.'))
+			]));
+		}
+
+		var readOnlyNotice = notices.readOnly(capData, status);
+
+		if (readOnlyNotice)
+			children.push(readOnlyNotice);
+
 		children.push(E('div', { 'class': 'sm-stats' }, [
 			statCard(_('Detected switches'), status.devices),
 			statCard(_('Ports'), status.ports.up + ' / ' + status.ports.total, _('Connected')),
@@ -187,18 +201,6 @@ return view.extend({
 					? helpers.rateLabel(status.traffic.tx) + ' · ' + _('%s ports').format(status.traffic.ports)
 					: _('Not detected'))
 		]));
-
-		if (capabilities.known(capData, status) && !capabilities.hasSwitch(capData, status)) {
-			children.push(E('div', { 'class': 'sm-notice' }, [
-				E('strong', {}, _('No switch detected')),
-				E('p', {}, _('No switch management provider was detected. Ethernet interfaces and bridges can still be inspected, but switch-specific features are unavailable.'))
-			]));
-		}
-
-		var readOnlyNotice = notices.readOnly(capData, status);
-
-		if (readOnlyNotice)
-			children.push(readOnlyNotice);
 
 		if (deviceList.length) {
 			children.push(E('h3', { 'class': 'sm-section-title' }, _('Switch devices')));
