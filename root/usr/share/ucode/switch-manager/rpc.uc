@@ -15,7 +15,7 @@ import * as capabilities from 'switch-manager.capabilities';
 import * as config from 'switch-manager.config';
 
 const API_VERSION = 1;
-const BACKEND_VERSION = '1.3.2';
+const BACKEND_VERSION = '1.3.3';
 
 function ok(data) {
 	return { status: 'ok', api: API_VERSION, data: data };

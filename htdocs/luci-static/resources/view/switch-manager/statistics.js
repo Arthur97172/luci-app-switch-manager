@@ -165,7 +165,8 @@ function makeCard(target) {
 			E('strong', {}, target.label),
 			target.label !== target.name ? E('span', { 'class': 'sm-muted' }, target.name) : ''
 		]),
-		speed !== _('Not detected') ? badge(speed, 'muted') : ''
+		target.wireless ? badge(_('Wireless'), 'muted')
+			: (speed !== _('Not detected') ? badge(speed, 'muted') : '')
 	]);
 
 	var card = E('div', { 'class': 'sm-card sm-traffic-card' }, [
@@ -275,12 +276,14 @@ return view.extend({
 		return Promise.all([
 			api.status().catch(function() { return null; }),
 			api.ports().catch(function() { return null; }),
-			api.bridges().catch(function() { return null; })
+			api.bridges().catch(function() { return null; }),
+			api.devices().catch(function() { return null; })
 		]).then(function(results) {
 			return {
 				status: results[0],
 				ports: results[1],
-				bridges: results[2]
+				bridges: results[2],
+				devices: results[3]
 			};
 		});
 	},
@@ -293,8 +296,31 @@ return view.extend({
 
 		var portList = data.ports && data.ports.status === 'ok' ? data.ports.data.ports : [];
 		var bridgeList = data.bridges && data.bridges.status === 'ok' ? data.bridges.data.bridges : [];
+		var deviceData = data.devices && data.devices.status === 'ok' ? data.devices.data : null;
 		var targets = [];
+		var wirelessTargets = [];
 		var fallback = false;
+
+		// Wireless interfaces are bridge members, not switch ports. They get
+		// their own section so they are never counted in the switch port total.
+		((deviceData && deviceData.otherInterfaces) || []).forEach(function(iface) {
+			if (iface.kind !== 'wireless')
+				return;
+
+			wirelessTargets.push({
+				name: iface.name,
+				label: iface.name,
+				link: null,
+				speed: null,
+				wireless: true
+			});
+		});
+
+		var wirelessNames = {};
+
+		wirelessTargets.forEach(function(target) {
+			wirelessNames[target.name] = true;
+		});
 
 		portList.forEach(function(port) {
 			targets.push({
@@ -315,7 +341,7 @@ return view.extend({
 
 			bridgeList.forEach(function(bridge) {
 				(bridge.ports || []).forEach(function(name) {
-					if (seen[name])
+					if (seen[name] || wirelessNames[name])
 						return;
 
 					seen[name] = true;
@@ -344,7 +370,7 @@ return view.extend({
 			]));
 		}
 
-		if (!targets.length) {
+		if (!targets.length && !wirelessTargets.length) {
 			children.push(E('div', { 'class': 'sm-empty' }, [
 				E('div', { 'class': 'sm-empty-title' }, _('No interfaces to monitor')),
 				E('div', { 'class': 'sm-muted' }, _('Create a bridge or connect a switch port.'))
@@ -354,7 +380,8 @@ return view.extend({
 		}
 
 		var liveNote = E('div', { 'class': 'sm-muted sm-live-note' }, _('Rates update every 2 seconds. Statistics are read-only.'));
-		var grid = E('div', { 'class': 'sm-grid sm-traffic-grid' }, '');
+		var switchGrid = E('div', { 'class': 'sm-grid sm-traffic-grid' }, '');
+		var wirelessGrid = E('div', { 'class': 'sm-grid sm-traffic-grid' }, '');
 		var rows = {};
 		var names = [];
 
@@ -362,12 +389,34 @@ return view.extend({
 			var row = makeCard(target);
 
 			rows[target.name] = row;
+			row.grid = switchGrid;
 			names.push(target.name);
-			grid.appendChild(row.card);
+			switchGrid.appendChild(row.card);
 		});
 
 		children.push(liveNote);
-		children.push(grid);
+
+		if (targets.length)
+			children.push(switchGrid);
+
+		if (wirelessTargets.length) {
+			children.push(E('h3', { 'class': 'sm-section-title' }, _('Wireless interfaces')));
+			children.push(E('div', { 'class': 'sm-notice' }, [
+				E('strong', {}, _('Read-only')),
+				E('p', {}, _('Wireless interfaces are bridge members, not switch ports. Their counters come from the kernel and are not included in the switch port totals.'))
+			]));
+
+			wirelessTargets.forEach(function(target) {
+				var row = makeCard(target);
+
+				rows[target.name] = row;
+				row.grid = wirelessGrid;
+				names.push(target.name);
+				wirelessGrid.appendChild(row.card);
+			});
+
+			children.push(wirelessGrid);
+		}
 
 		var root = E('div', { 'class': 'sm-app' }, children);
 		var stopped = false;
@@ -414,7 +463,7 @@ return view.extend({
 
 					if (row.gone) {
 						row.gone = false;
-						grid.appendChild(row.card);
+						row.grid.appendChild(row.card);
 					}
 
 					updateCard(row, entry);

@@ -4,9 +4,9 @@
 #
 msgid ""
 msgstr ""
-"Project-Id-Version: luci-app-switch-manager 1.3.2\n"
+"Project-Id-Version: luci-app-switch-manager 1.3.3\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-05 00:00+0000\n"
+"POT-Creation-Date: 2026-12-06 00:00+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -398,6 +398,18 @@ msgid "No interfaces to monitor"
 msgstr ""
 
 msgid "Create a bridge or connect a switch port."
+msgstr ""
+
+msgid "Wireless"
+msgstr ""
+
+msgid "Wireless interfaces"
+msgstr ""
+
+msgid "Read-only"
+msgstr ""
+
+msgid "Wireless interfaces are bridge members, not switch ports. Their counters come from the kernel and are not included in the switch port totals."
 msgstr ""
 
 msgid "Port Isolation"

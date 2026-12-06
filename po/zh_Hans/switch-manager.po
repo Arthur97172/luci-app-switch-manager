@@ -4,10 +4,10 @@
 #
 msgid ""
 msgstr ""
-"Project-Id-Version: luci-app-switch-manager 1.3.2\n"
+"Project-Id-Version: luci-app-switch-manager 1.3.3\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-05 00:00+0000\n"
-"PO-Revision-Date: 2026-12-05 00:00+0000\n"
+"POT-Creation-Date: 2026-12-06 00:00+0000\n"
+"PO-Revision-Date: 2026-12-06 00:00+0000\n"
 "Last-Translator: Switch Manager contributors\n"
 "Language-Team: Simplified Chinese\n"
 "Language: zh_Hans\n"
@@ -394,6 +394,18 @@ msgstr "没有可监控的接口"
 
 msgid "Create a bridge or connect a switch port."
 msgstr "创建网桥或连接交换机端口。"
+
+msgid "Wireless"
+msgstr "无线"
+
+msgid "Wireless interfaces"
+msgstr "无线接口"
+
+msgid "Read-only"
+msgstr "只读"
+
+msgid "Wireless interfaces are bridge members, not switch ports. Their counters come from the kernel and are not included in the switch port totals."
+msgstr "无线接口是网桥成员，而不是交换机端口。其计数来自内核，不计入交换机端口总量。"
 
 msgid "Port Isolation"
 msgstr "端口隔离"
