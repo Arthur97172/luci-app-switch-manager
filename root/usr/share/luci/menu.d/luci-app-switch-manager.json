@@ -37,7 +37,7 @@
 
 	"admin/network/switch-manager/vlans": {
 		"title": "VLAN Management",
-		"order": 40,
+		"order": 20,
 		"action": {
 			"type": "view",
 			"path": "switch-manager/vlans"
@@ -61,7 +61,7 @@
 
 	"admin/network/switch-manager/isolation": {
 		"title": "Port Isolation",
-		"order": 60,
+		"order": 40,
 		"action": {
 			"type": "view",
 			"path": "switch-manager/isolation"
