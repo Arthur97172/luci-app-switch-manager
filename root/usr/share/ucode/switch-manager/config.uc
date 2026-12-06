@@ -628,8 +628,6 @@ function apply_plan(plan) {
 	}
 
 	if (plan.action == 'port.state') {
-		cursor.foreach('network', 'device', function() { });
-
 		let sid = null;
 		let section = null;
 
@@ -906,7 +904,15 @@ export function apply(request, timeout) {
 	if (!util.lock_acquire())
 		return { ok: false, code: 'config.busy', message: 'Another configuration change is in progress' };
 
-	let result = apply_locked(request, timeout);
+	let result;
+
+	try {
+		result = apply_locked(request, timeout);
+	}
+	catch (e) {
+		util.lock_release();
+		die(e);
+	}
 
 	util.lock_release();
 
@@ -935,7 +941,15 @@ export function confirm(token) {
 	if (!util.lock_acquire())
 		return { ok: false, code: 'config.busy', message: 'Another configuration change is in progress' };
 
-	let result = confirm_locked(token);
+	let result;
+
+	try {
+		result = confirm_locked(token);
+	}
+	catch (e) {
+		util.lock_release();
+		die(e);
+	}
 
 	util.lock_release();
 
@@ -963,7 +977,15 @@ export function rollback(token) {
 	if (!util.lock_acquire())
 		return { ok: false, code: 'config.busy', message: 'Another configuration change is in progress' };
 
-	let result = rollback_locked(token);
+	let result;
+
+	try {
+		result = rollback_locked(token);
+	}
+	catch (e) {
+		util.lock_release();
+		die(e);
+	}
 
 	util.lock_release();
 
