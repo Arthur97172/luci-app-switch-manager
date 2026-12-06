@@ -124,23 +124,12 @@ export function other_interfaces() {
 		if (iface.kind == 'ethernet')
 			reason = 'no DSA attributes (phys_switch_id absent)';
 
-		let operstate = lc(util.sysfs(iface.name, 'operstate') ?? '');
-		let carrier = util.sysfs(iface.name, 'carrier');
-		let link = null;
-
-		if (carrier == '1' || operstate == 'up')
-			link = true;
-		else if (carrier == '0' || operstate == 'down' || operstate == 'lowerlayerdown')
-			link = false;
-
 		push(out, {
 			name: iface.name,
 			kind: iface.kind,
 			reason: reason,
 			master: iface.master,
-			driver: iface.driver,
-			link: link,
-			mtu: util.sysfs_int(iface.name, 'mtu')
+			driver: iface.driver
 		});
 	}
 

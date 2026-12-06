@@ -4,7 +4,7 @@
 #
 msgid ""
 msgstr ""
-"Project-Id-Version: luci-app-switch-manager 1.3.4\n"
+"Project-Id-Version: luci-app-switch-manager 1.3.5\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-12-06 00:00+0000\n"
 "PO-Revision-Date: 2026-12-06 00:00+0000\n"
@@ -406,13 +406,6 @@ msgstr "只读"
 
 msgid "Wireless interfaces are bridge members, not switch ports. Their counters come from the kernel and are not included in the switch port totals."
 msgstr "无线接口是网桥成员，而不是交换机端口。其计数来自内核，不计入交换机端口总量。"
-
-msgid "Driver"
-msgstr "驱动"
-
-msgid "SSID, band, channel and clients remain in LuCI's wireless page."
-msgstr "SSID、频段、信道和客户端仍在 LuCI 的无线页面中查看。"
-
 
 msgid "Port Isolation"
 msgstr "端口隔离"
