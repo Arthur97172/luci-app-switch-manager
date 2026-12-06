@@ -4,7 +4,7 @@
 #
 msgid ""
 msgstr ""
-"Project-Id-Version: luci-app-switch-manager 1.3.5\n"
+"Project-Id-Version: luci-app-switch-manager 1.3.6\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-12-06 00:00+0000\n"
 "PO-Revision-Date: 2026-12-06 00:00+0000\n"
@@ -136,12 +136,6 @@ msgstr "%s KB/s"
 msgid "%s B/s"
 msgstr "%s B/s"
 
-msgid "Port Management"
-msgstr "端口管理"
-
-msgid "Unable to load port information."
-msgstr "无法加载端口信息。"
-
 msgid "PHY"
 msgstr "PHY"
 
@@ -210,9 +204,6 @@ msgstr "MTU"
 
 msgid "No physical ports detected"
 msgstr "未检测到物理端口"
-
-msgid "No switch ports were found on this device."
-msgstr "在此设备上未找到交换机端口。"
 
 msgid "Add bridge"
 msgstr "添加网桥"
