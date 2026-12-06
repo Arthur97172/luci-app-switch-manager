@@ -4,7 +4,6 @@
 'require switch-manager.js.api as api';
 'require switch-manager.js.helpers as helpers';
 'require switch-manager.js.capabilities as capabilities';
-'require switch-manager.js.notices as notices';
 
 function loadStyles() {
 	[ 'common.css', 'responsive.css' ].forEach(function(name) {
@@ -174,6 +173,51 @@ function portCard(port) {
 	return E('div', { 'class': 'sm-card sm-port' }, rows);
 }
 
+// Wireless interfaces join the bridge through the kernel, so their kernel
+// counters can be shown here. They are not switch ports and no wireless
+// setting is read or written on this page.
+function wirelessCard(iface, entry) {
+	var counters = (entry && entry.counters) || {};
+
+	function counter(value, formatter) {
+		return value != null ? formatter(value) : null;
+	}
+
+	var rows = [
+		E('div', { 'class': 'sm-port-head' }, [
+			iface.link != null ? dot(iface.link) : '',
+			E('strong', {}, iface.name),
+			badge(_('Wireless'), 'muted')
+		]),
+		E('div', { 'class': 'sm-kv' }, [
+		].concat(kv(_('Link status'), iface.link == null ? null
+			: (iface.link ? _('Connected') : _('Disconnected'))))
+		 .concat(kv(_('Driver'), iface.driver))
+		 .concat(kv(_('Bridge'), iface.master))
+		 .concat(kv(_('MTU'), iface.mtu))
+		 .concat(kv(_('RX bytes'), counter(counters.rx_bytes, helpers.formatBytes)))
+		 .concat(kv(_('TX bytes'), counter(counters.tx_bytes, helpers.formatBytes)))
+		 .concat(kv(_('RX packets'), counter(counters.rx_packets, helpers.formatCount)))
+		 .concat(kv(_('TX packets'), counter(counters.tx_packets, helpers.formatCount)))
+		 .concat(kv(_('RX errors'), counter(counters.rx_errors, helpers.formatCount)))
+		 .concat(kv(_('TX errors'), counter(counters.tx_errors, helpers.formatCount))))
+	];
+
+	return E('div', { 'class': 'sm-card sm-port' }, rows);
+}
+
+function wirelessList(devices) {
+	var list = [];
+	var data = devices && devices.status === 'ok' ? devices.data : null;
+
+	((data && data.otherInterfaces) || []).forEach(function(iface) {
+		if (iface.kind === 'wireless')
+			list.push(iface);
+	});
+
+	return list;
+}
+
 function emptyState(title, text) {
 	return E('div', { 'class': 'sm-empty' }, [
 		E('div', { 'class': 'sm-empty-title' }, title),
@@ -206,9 +250,26 @@ return view.extend({
 		return Promise.all([
 			api.status().catch(function() { return null; }),
 			api.ports().catch(function() { return null; }),
-			api.capabilities().catch(function() { return null; })
+			api.capabilities().catch(function() { return null; }),
+			api.devices().catch(function() { return null; })
 		]).then(function(results) {
-			return { status: results[0], ports: results[1], capabilities: results[2] };
+			var data = {
+				status: results[0],
+				ports: results[1],
+				capabilities: results[2],
+				devices: results[3]
+			};
+			var names = wirelessList(data.devices).map(function(iface) {
+				return iface.name;
+			});
+
+			if (!names.length)
+				return data;
+
+			return api.statistics(names).then(function(reply) {
+				data.statistics = reply;
+				return data;
+			}).catch(function() { return data; });
 		});
 	},
 
@@ -220,7 +281,15 @@ return view.extend({
 
 		var ports = data.ports && data.ports.status === 'ok' ? data.ports.data.ports : [];
 		var capData = data.capabilities && data.capabilities.status === 'ok' ? data.capabilities.data : null;
+		var wireless = wirelessList(data.devices);
+		var counters = {};
 		var children = [];
+
+		if (data.statistics && data.statistics.status === 'ok') {
+			(data.statistics.data.ports || []).forEach(function(entry) {
+				counters[entry.name] = entry;
+			});
+		}
 
 		children.push(E('div', { 'class': 'sm-header' }, [
 			E('div', {}, [
@@ -239,16 +308,26 @@ return view.extend({
 			]));
 		}
 
-		var readOnlyNotice = notices.readOnly(capData, status);
-
-		if (readOnlyNotice)
-			children.push(readOnlyNotice);
-
 		if (ports.length)
 			children.push(E('div', { 'class': 'sm-grid' }, ports.map(portCard)));
 		else
 			children.push(emptyState(_('No physical ports detected'),
 				_('No switch ports were found on this device.')));
+
+		// Wireless interfaces are bridge members, not switch ports. Kernel
+		// counters are shown read-only; configuration stays in LuCI's native
+		// wireless page.
+		if (wireless.length) {
+			children.push(E('h3', { 'class': 'sm-section-title' }, _('Wireless interfaces')));
+			children.push(E('div', { 'class': 'sm-notice sm-notice-info' }, [
+				E('strong', {}, _('Read-only')),
+				E('p', {}, _('Wireless interfaces are bridge members, not switch ports. Their counters come from the kernel and are not included in the switch port totals.')),
+				E('p', {}, _('SSID, band, channel and clients remain in LuCI\'s wireless page.'))
+			]));
+			children.push(E('div', { 'class': 'sm-grid' }, wireless.map(function(iface) {
+				return wirelessCard(iface, counters[iface.name]);
+			})));
+		}
 
 		return E('div', { 'class': 'sm-app' }, children);
 	}

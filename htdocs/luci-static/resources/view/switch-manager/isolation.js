@@ -5,7 +5,6 @@
 'require switch-manager.js.dialog as dialog';
 'require switch-manager.js.pending as pending';
 'require switch-manager.js.flow as flow';
-'require switch-manager.js.notices as notices';
 
 function loadStyles() {
 	[ 'common.css', 'responsive.css' ].forEach(function(name) {
@@ -114,13 +113,6 @@ return view.extend({
 
 		if (status.pending)
 			children.push(pending.banner(status.pending));
-
-		var readOnlyNotice = notices.readOnly(
-			data.capabilities && data.capabilities.status === 'ok' ? data.capabilities.data : null,
-			status);
-
-		if (readOnlyNotice)
-			children.push(readOnlyNotice);
 
 		children.push(E('div', { 'class': 'sm-notice' }, [
 			E('strong', {}, _('Linux bridge isolation')),
