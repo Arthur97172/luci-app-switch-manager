@@ -104,7 +104,14 @@ export function driver(ifname) {
 };
 
 export function is_wireless(ifname) {
-	return ifname_valid(ifname) && stat_is_dir(`${SYS_NET}/${ifname}/wireless`);
+	if (!ifname_valid(ifname))
+		return false;
+
+	// Standard cfg80211 netdevs expose a `wireless` directory. Some vendor
+	// drivers (ath12k on QSDK) do not create it and only provide a `phy80211`
+	// link, so check both before classifying an interface as wired.
+	return stat_is_dir(`${SYS_NET}/${ifname}/wireless`) ||
+		stat_is_dir(`${SYS_NET}/${ifname}/phy80211`);
 };
 
 export function netdevs() {
