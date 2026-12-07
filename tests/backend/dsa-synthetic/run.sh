@@ -101,6 +101,15 @@ write_links_dsa() {
 EOF
 }
 
+write_links_portname() {
+	cat > "$R/test-fixtures/links.json" <<'EOF'
+[
+	{ "ifindex": 1, "ifname": "lo", "flags": [ "LOOPBACK", "UP" ] },
+	{ "ifindex": 13, "ifname": "lan7", "flags": [ "BROADCAST", "MULTICAST", "UP" ] }
+]
+EOF
+}
+
 write_links_empty() {
 	cat > "$R/test-fixtures/links.json" <<'EOF'
 [
@@ -141,6 +150,14 @@ mkdir -p "$NET/lan1/brport"
 printf '1\n' > "$NET/lan1/brport/isolated"
 write_links_dsa
 run_scene dsa
+
+echo
+echo "== phys_port_name only (no phys_switch_id)"
+reset_scene
+setup_common
+mkport lan7 p7 '' mt7530
+write_links_portname
+run_scene portname
 
 echo
 echo "== empty fixture (no DSA attributes)"

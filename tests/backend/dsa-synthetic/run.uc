@@ -150,6 +150,25 @@ if (scene == 'dsa') {
 	eq('dsa provider status', dsa_descriptor?.status, 'ok');
 	eq('dsa runtime source available', (providers.descriptors()[0] ?? {}).available, true);
 }
+else if (scene == 'portname') {
+	// Some drivers expose phys_port_name without phys_switch_id. That is still
+	// a DSA port, but the device cannot be grouped by switch id, so it gets a
+	// per-interface group with medium confidence.
+	eq('one DSA device', length(devices), 1);
+
+	let dev = devices[0] ?? {};
+
+	eq('fallback device id', dev.id, 'dsa:if:lan7');
+	eq('fallback switch id', dev.switchId, null);
+	eq('fallback confidence', dev.confidence, 'medium');
+	eq('fallback evidence', csv(dev.evidence), 'sysfs:phys_port_name,sysfs:device/driver');
+	eq('fallback port count', dev.portCount, 1);
+	eq('fallback ports', csv(dev.ports), 'lan7');
+	eq('fallback port names', csv(dev.portNames), 'p7');
+	eq('fallback kind', (by_name(discovery.interfaces()).lan7 ?? {}).kind, 'dsa_port');
+	eq('fallback port summaries', length(port_list), 1);
+	eq('fallback device capability', caps.dsa?.state, 'supported');
+}
 else if (scene == 'empty') {
 	// A board with Ethernet ports and bridges but no DSA evidence must report
 	// no switch and must not invent ports.
