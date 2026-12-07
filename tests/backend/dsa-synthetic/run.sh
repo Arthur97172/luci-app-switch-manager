@@ -90,6 +90,8 @@ write_links_dsa() {
 	{ "ifindex": 4, "ifname": "lan2", "master": "br-lan", "flags": [ "BROADCAST", "MULTICAST", "UP" ] },
 	{ "ifindex": 5, "ifname": "lan3", "master": "br-lan", "flags": [ "BROADCAST", "MULTICAST", "UP" ] },
 	{ "ifindex": 6, "ifname": "lan4", "master": "br-lan", "flags": [ "BROADCAST", "MULTICAST", "UP" ] },
+	{ "ifindex": 11, "ifname": "lan5", "master": "br-lan", "flags": [ "BROADCAST", "MULTICAST", "UP" ] },
+	{ "ifindex": 12, "ifname": "lan6", "master": "br-lan", "flags": [ "BROADCAST", "MULTICAST", "UP" ] },
 	{ "ifindex": 7, "ifname": "eth9", "flags": [ "BROADCAST", "MULTICAST" ] },
 	{ "ifindex": 8, "ifname": "wlan0", "flags": [ "BROADCAST", "MULTICAST" ] },
 	{ "ifindex": 9, "ifname": "vlan10", "link": 10, "flags": [ "BROADCAST", "MULTICAST" ] },
@@ -133,6 +135,8 @@ mkport lan1 p1 01000000 mt7530
 mkport lan2 p2 01000000 mt7530
 mkport lan3 p3 01000000 mt7530
 mkport lan4 p4 01000000 mt7530
+mkport lan5 p5 02000000 mt7531
+mkport lan6 p6 02000000 mt7531
 mkdir -p "$NET/lan1/brport"
 printf '1\n' > "$NET/lan1/brport/isolated"
 write_links_dsa

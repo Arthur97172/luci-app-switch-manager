@@ -82,7 +82,7 @@ for (let item in switching)
 
 if (scene == 'dsa') {
 	// ---- device grouping -------------------------------------------------
-	eq('one DSA device', length(devices), 1);
+	eq('two DSA devices', length(devices), 2);
 
 	let dev = devices[0] ?? {};
 
@@ -93,6 +93,14 @@ if (scene == 'dsa') {
 	eq('port count', dev.portCount, 4);
 	eq('ports', csv(dev.ports), 'lan1,lan2,lan3,lan4');
 	eq('port names', csv(dev.portNames), 'p1,p2,p3,p4');
+
+	let dev2 = devices[1] ?? {};
+
+	eq('second device id', dev2.id, 'dsa:02000000');
+	eq('second device driver', dev2.driver, 'mt7531');
+	eq('second port count', dev2.portCount, 2);
+	eq('second ports', csv(dev2.ports), 'lan5,lan6');
+	eq('second port names', csv(dev2.portNames), 'p5,p6');
 
 	// ---- classification --------------------------------------------------
 	eq('lan1 kind', ifaces.lan1?.kind, 'dsa_port');
@@ -114,7 +122,7 @@ if (scene == 'dsa') {
 	check('dsa ports not in others', others.lan1 == null);
 
 	// ---- port summaries --------------------------------------------------
-	eq('four port summaries', length(port_list), 4);
+	eq('six port summaries', length(port_list), 6);
 
 	let p1 = by_name(port_list).lan1 ?? {};
 
@@ -125,6 +133,7 @@ if (scene == 'dsa') {
 	eq('port speed', p1.speed, 1000);
 	eq('port duplex', p1.duplex, 'full');
 	eq('port mtu', p1.mtu, 1500);
+	eq('second switch port owner', (by_name(port_list).lan5 ?? {}).deviceId, 'dsa:02000000');
 
 	// ---- capabilities ----------------------------------------------------
 	eq('dsa capability', caps.dsa?.state, 'supported');
