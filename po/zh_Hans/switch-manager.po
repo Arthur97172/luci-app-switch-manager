@@ -647,9 +647,15 @@ msgstr "检测到的特性与运行依赖"
 msgid "DSA switch"
 msgstr "DSA 交换机"
 
+msgctxt "switch-manager"
 msgid "Supported"
 msgstr "支持"
 
+msgctxt "switch-manager"
+msgid "Unsupported"
+msgstr "不支持"
+
+msgctxt "switch-manager"
 msgid "Unknown"
 msgstr "未知"
 

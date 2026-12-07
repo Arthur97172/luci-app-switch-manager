@@ -267,6 +267,12 @@
 	gap: var(--sm-gap);
 }
 
+/* A bridge card describes one whole bridge, so it spans the full grid row.
+   Without this a lone bridge sits in half of the two-column desktop grid. */
+.sm-bridge {
+	grid-column: 1 / -1;
+}
+
 .sm-card {
 	min-width: 0;
 	padding: 14px;

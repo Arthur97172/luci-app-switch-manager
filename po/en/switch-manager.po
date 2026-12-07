@@ -648,9 +648,15 @@ msgstr "Detected features and runtime dependencies"
 msgid "DSA switch"
 msgstr "DSA switch"
 
+msgctxt "switch-manager"
 msgid "Supported"
 msgstr "Supported"
 
+msgctxt "switch-manager"
+msgid "Unsupported"
+msgstr "Unsupported"
+
+msgctxt "switch-manager"
 msgid "Unknown"
 msgstr "Unknown"
 
