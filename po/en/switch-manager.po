@@ -614,3 +614,36 @@ msgstr "The backend returned an internal error."
 
 msgid "Unable to reach the backend."
 msgstr "Unable to reach the backend."
+
+msgid "Capabilities"
+msgstr "Capabilities"
+
+msgid "Detected features and runtime dependencies"
+msgstr "Detected features and runtime dependencies"
+
+msgid "DSA switch"
+msgstr "DSA switch"
+
+msgid "Supported"
+msgstr "Supported"
+
+msgid "Unknown"
+msgstr "Unknown"
+
+msgid "RSTP"
+msgstr "RSTP"
+
+msgid "Per-bridge features"
+msgstr "Per-bridge features"
+
+msgid "Switching providers"
+msgstr "Switching providers"
+
+msgid "Runtime dependencies"
+msgstr "Runtime dependencies"
+
+msgid "Available"
+msgstr "Available"
+
+msgid "Missing"
+msgstr "Missing"

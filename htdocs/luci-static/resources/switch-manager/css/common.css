@@ -108,6 +108,98 @@
 	color: var(--sm-text-low);
 }
 
+/* Capabilities -------------------------------------------------------- */
+
+.sm-caps {
+	margin-top: 20px;
+	border: 1px solid var(--sm-border);
+	border-radius: var(--sm-radius);
+	background: var(--sm-surface);
+	overflow: hidden;
+}
+
+.sm-caps > summary {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: baseline;
+	gap: 4px 8px;
+	padding: 12px 14px;
+	font-weight: 600;
+	color: var(--sm-text);
+	cursor: pointer;
+	list-style-position: inside;
+}
+
+.sm-caps > summary:focus-visible {
+	outline: 2px solid var(--sm-accent);
+	outline-offset: -2px;
+}
+
+.sm-caps-hint {
+	font-size: 0.78rem;
+	font-weight: 400;
+	color: var(--sm-text-low);
+}
+
+.sm-caps-body {
+	padding: 0 14px 12px;
+}
+
+.sm-caps-sub {
+	margin: 14px 0 2px;
+	font-size: 0.78rem;
+	font-weight: 600;
+	color: var(--sm-text-low);
+}
+
+.sm-caps-row {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: baseline;
+	gap: 4px 8px;
+	padding: 7px 0;
+	border-top: 1px solid var(--sm-border);
+}
+
+.sm-caps-label {
+	font-weight: 500;
+}
+
+.sm-caps-evidence {
+	flex: 1 1 140px;
+	min-width: 0;
+	font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+	font-size: 0.72rem;
+	color: var(--sm-text-low);
+	overflow-wrap: anywhere;
+}
+
+.sm-caps-scroll {
+	margin-top: 8px;
+	overflow-x: auto;
+	-webkit-overflow-scrolling: touch;
+}
+
+.sm-caps-table {
+	width: 100%;
+	border-collapse: collapse;
+	font-size: 0.8rem;
+}
+
+.sm-caps-table th,
+.sm-caps-table td {
+	padding: 7px 10px;
+	border-bottom: 1px solid var(--sm-border);
+	text-align: left;
+	white-space: nowrap;
+}
+
+.sm-caps-table th {
+	font-size: 0.72rem;
+	font-weight: 600;
+	color: var(--sm-text-low);
+}
+
 /* Cards and grids ------------------------------------------------------ */
 
 .sm-grid {

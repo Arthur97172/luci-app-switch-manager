@@ -614,3 +614,36 @@ msgstr ""
 
 msgid "Unable to reach the backend."
 msgstr ""
+
+msgid "Capabilities"
+msgstr ""
+
+msgid "Detected features and runtime dependencies"
+msgstr ""
+
+msgid "DSA switch"
+msgstr ""
+
+msgid "Supported"
+msgstr ""
+
+msgid "Unknown"
+msgstr ""
+
+msgid "RSTP"
+msgstr ""
+
+msgid "Per-bridge features"
+msgstr ""
+
+msgid "Switching providers"
+msgstr ""
+
+msgid "Runtime dependencies"
+msgstr ""
+
+msgid "Available"
+msgstr ""
+
+msgid "Missing"
+msgstr ""

@@ -7,6 +7,7 @@
 'require switch-manager.js.notices as notices';
 'require switch-manager.js.pending as pending';
 'require switch-manager.js.live as live';
+'require switch-manager.js.capability-panel as capabilityPanel';
 
 function loadStyles() {
 	[ 'common.css', 'responsive.css' ].forEach(function(name) {
@@ -270,6 +271,11 @@ return view.extend({
 			rxStat,
 			txStat
 		]));
+
+		var capsPanel = capabilityPanel.build(capData);
+
+		if (capsPanel)
+			children.push(capsPanel);
 
 		if (deviceList.length) {
 			children.push(E('h3', { 'class': 'sm-section-title' }, _('Switch devices')));
