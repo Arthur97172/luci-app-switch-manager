@@ -59,6 +59,7 @@ make package/luci-app-switch-manager/compile V=s
 - **网桥管理**：列出运行中的网桥及成员，创建、修改和删除网桥，配置端口成员、VLAN 过滤、STP 和 IGMP 监听；承载管理地址的网桥受保护，不能在此修改或删除。移动端使用底部抽屉表单。
 - **端口隔离**：通过普通 `config device` 段的 `option isolate` 切换网桥端口的 `brport/isolated`，由 netifd 原生持久化。页面明确说明这是 Linux 网桥隔离，不声称硬件卸载；由于内核网桥只实现 STP，RSTP 报告为不可用。承载管理地址的网桥会显示断开风险提示。
 - **流量统计**：每 2 秒读取各接口的 64 位 RX/TX 字节、包、错误和丢包计数，按计数差与经过时间计算实时速率，并用趋势图显示最近两分钟的变化；页面不可见时暂停轮询，计数器重置或接口消失时不会产生错误速率。没有物理端口的设备会改为显示网桥成员接口，并明确说明。无线接口在交换机端口下方的独立只读区域中显示，标注为网桥成员且不计入交换机端口总量，不修改任何无线设置。
+- **变更预览**：每次配置变更先完整校验，并在对话框中列出将要修改的 UCI 节与选项（旧值 → 新值）；再次点击确认后才写入。没有差异时只提示，不写配置、不启动回滚计时。
 - **配置安全**：应用前完整校验；写入前备份 `/etc/config/network`；变更通过 UCI 提交并由 netifd 生效；服务端独立计时器等待确认，浏览器断开或超时后自动恢复原配置；未确认期间拒绝再次应用；同一时间只允许一个配置操作，进程中断遗留的锁会按时间判定为过期并回收。概览页提供配置备份列表，可手动创建快照并恢复；恢复会替换整个网络配置（包括 WAN、LAN 等），同样经过校验、二次确认与服务端回滚保护，手动快照最多保留 10 份。当变更涉及已启用的 SQM 实例所管理的接口时，界面会先提示影响并要求二次确认；SQM 配置和流量控制只读，不会被修改。
 - **无交换机提供者时**：明确提示未检测到交换机管理提供者，并继续展示以太网接口与网桥信息，不把普通以太网口伪装成交换机端口。
 - **RPC**：只读方法 `getStatus`、`getDevices`、`getPorts`、`getLive`、`getPortDetails`、`getCapabilities`、`getBridges`、`getVlans`、`getIsolation`、`getStatistics`、`getBackups`；配置方法 `validateConfig`、`backupConfig`、`restoreBackup`、`applyConfig`、`confirmConfig`、`rollbackConfig`，读写权限在 rpcd ACL 中分离。
@@ -68,8 +69,8 @@ make package/luci-app-switch-manager/compile V=s
 
 ## 兼容性
 
-- OpenWrt 24.10.x（opkg / ipk）。1.4.0 的 ipk 与中文语言包在 24.10.8 x86_64 rootfs 中连同依赖安装成功，页面与 RPC 正常运行。24.10 的 ucode 要求导出函数以 `};` 结尾，后端已按两版兼容方式修正。此前已在 OpenWrt 24.10-SNAPSHOT（ipq95xx）真机上完成 ipk 安装与中文语言包、全部 RPC 方法、全部页面、双语与两种主题的验证。该设备无 DSA 交换机，交换机专属功能需 DSA 硬件验证。
-- OpenWrt 25.12.x（apk）。1.4.0 的 apk 与中文语言包在 25.12.6 x86_64 rootfs 中连同依赖安装成功；并在 OpenWrt 25.12-SNAPSHOT（sbe1v1k，ipq95xx）真机上完成安装、1.3.5 → 1.4.0 升级、卸载、全部页面、双语、Bootstrap 与 Argon 3.x 的浅色/深色外观、320–1440 像素宽度、端口禁用/启用与确认流程的验证。未确认的更改在 60 秒后由服务端计时器自动回滚，`/etc/config/network` 逐字节恢复。该设备同样无 DSA 交换机。
+- OpenWrt 24.10.x（opkg / ipk）。1.4.x 的 ipk 与中文语言包在 24.10.8 x86_64 rootfs 中连同依赖安装成功，页面与 RPC 正常运行。24.10 的 ucode 要求导出函数以 `};` 结尾，后端已按两版兼容方式修正。此前已在 OpenWrt 24.10-SNAPSHOT（ipq95xx）真机上完成 ipk 安装与中文语言包、全部 RPC 方法、全部页面、双语与两种主题的验证。该设备无 DSA 交换机，交换机专属功能需 DSA 硬件验证。
+- OpenWrt 25.12.x（apk）。1.4.x 的 apk 与中文语言包在 25.12.6 x86_64 rootfs 中连同依赖安装成功；并在 OpenWrt 25.12-SNAPSHOT（sbe1v1k，ipq95xx）真机上完成安装、1.3.5 → 1.4.0 升级、卸载、全部页面、双语、Bootstrap 与 Argon 3.x 的浅色/深色外观、320–1440 像素宽度、端口禁用/启用与确认流程的验证。未确认的更改在 60 秒后由服务端计时器自动回滚，`/etc/config/network` 逐字节恢复。1.4.1 的变更预览在同一设备上完成了网桥创建、修改、删除的浏览器全流程验证，包括中文界面与 390 像素宽的移动端底部抽屉。该设备同样无 DSA 交换机。
 - 主题：`luci-theme-bootstrap` 与 `luci-theme-argon` 3.x 已在浅色/深色外观下逐页验证；`luci-theme-argon` 2.x 未在 OpenWrt 25.12 的软件源中提供，本版本未能在真机验证，仅沿用同一套 `sm-` 前缀主题变量与回退样式，不做兼容性承诺。无独立主题开关，自动跟随 LuCI 外观。
 - 语言：English / 简体中文，跟随 LuCI 语言设置；缺失翻译回退英文。
 - 与 `luci-app-sqm`、`firewall4`、netifd 及原生 LuCI 网络配置共存；不修改防火墙，不操作 SQM，不直接写交换机 ASIC。
@@ -92,22 +93,21 @@ make package/luci-app-switch-manager/compile V=s
 luci-app-switch-manager/
 ├── Makefile
 ├── htdocs/luci-static/resources/
-│   ├── view/switch-manager/overview.js
-│   ├── view/switch-manager/ports.js
-│   ├── view/switch-manager/bridges.js
-│   ├── view/switch-manager/vlans.js
-│   ├── view/switch-manager/statistics.js
-│   ├── view/switch-manager/isolation.js
+│   ├── view/switch-manager/
+│   │   ├── overview.js  ports.js  vlans.js
+│   │   ├── bridges.js  isolation.js  statistics.js
 │   └── switch-manager/
-│       ├── js/api.js
-│       ├── js/capabilities.js
-│       ├── js/helpers.js
-│       ├── js/dialog.js
-│       ├── js/flow.js
-│       ├── js/pending.js
+│       ├── js/
+│       │   ├── api.js  helpers.js  capabilities.js
+│       │   ├── capability-panel.js  backups.js  notices.js
+│       │   ├── pending.js  live.js  dialog.js  flow.js
 │       └── css/{common,responsive}.css
 ├── root/usr/share/
-│   ├── ucode/switch-manager/*.uc
+│   ├── ucode/switch-manager/
+│   │   ├── rpc.uc  config.uc  discovery.uc  capabilities.uc
+│   │   ├── ports.uc  bridges.uc  vlans.uc  isolation.uc
+│   │   ├── statistics.uc  links.uc  sqm.uc  util.uc  rollback.uc
+│   │   └── providers.uc  providers/{dsa,ssdk}.uc
 │   ├── rpcd/ucode/switch-manager.uc
 │   ├── rpcd/acl.d/luci-app-switch-manager.json
 │   └── luci/menu.d/luci-app-switch-manager.json
@@ -115,6 +115,7 @@ luci-app-switch-manager/
 │   ├── templates/switch-manager.pot
 │   ├── en/switch-manager.po
 │   └── zh_Hans/switch-manager.po
+├── tests/i18n/check.py
 ├── .github/workflows/build.yml
 ├── README.md / README.en.md
 └── LICENSE
@@ -131,7 +132,7 @@ luci-app-switch-manager/
 
 ## 构建
 
-GitHub Actions 在每次推送到 `main` 时，使用 OpenWrt 24.10.8 SDK 编译 `.ipk`、使用 25.12.6 SDK 编译 `.apk`，同时生成 `luci-i18n-switch-manager-zh-cn`，并以包版本创建 Release。详见 `.github/workflows/build.yml`。
+GitHub Actions 在每次推送到 `main` 时先检查 JavaScript 语法与翻译一致性，再使用 OpenWrt 24.10.8 SDK 编译 `.ipk`、使用 25.12.6 SDK 编译 `.apk`，同时生成 `luci-i18n-switch-manager-zh-cn`，并以包版本创建 Release。详见 `.github/workflows/build.yml`。
 
 ## 许可证
 

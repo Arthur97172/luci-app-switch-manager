@@ -13,7 +13,22 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  tests:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout source
+        uses: actions/checkout@v4
+
+      - name: Check JavaScript syntax
+        run: |
+          find htdocs -type f -name '*.js' -print0 | xargs -0 -n1 node --check
+
+      - name: Check translation consistency
+        run: python3 -I tests/i18n/check.py
+
   build:
+    needs: tests
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
