@@ -689,3 +689,15 @@ msgstr ""
 
 msgid "The backup name is invalid."
 msgstr ""
+
+msgid "Changes to apply"
+msgstr ""
+
+msgid "No configuration changes."
+msgstr ""
+
+msgid "none"
+msgstr ""
+
+msgid "Confirm and apply"
+msgstr ""

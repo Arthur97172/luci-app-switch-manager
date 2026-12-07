@@ -688,3 +688,15 @@ msgstr "所选文件不是有效的网络配置备份。"
 
 msgid "The backup name is invalid."
 msgstr "备份名称无效。"
+
+msgid "Changes to apply"
+msgstr "将应用的更改"
+
+msgid "No configuration changes."
+msgstr "没有需要应用的配置更改。"
+
+msgid "none"
+msgstr "无"
+
+msgid "Confirm and apply"
+msgstr "确认并应用"

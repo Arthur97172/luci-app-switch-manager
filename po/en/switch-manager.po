@@ -689,3 +689,15 @@ msgstr "The selected file is not a valid network configuration backup."
 
 msgid "The backup name is invalid."
 msgstr "The backup name is invalid."
+
+msgid "Changes to apply"
+msgstr "Changes to apply"
+
+msgid "No configuration changes."
+msgstr "No configuration changes."
+
+msgid "none"
+msgstr "none"
+
+msgid "Confirm and apply"
+msgstr "Confirm and apply"

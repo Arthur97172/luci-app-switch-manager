@@ -844,6 +844,269 @@ export function backup_manual() {
 	return { ok: true, name: name, size: length(text), timestamp: int(clock()[0]) };
 };
 
+// ---------------------------------------------------------------------
+// Change preview. validate() returns a list of the UCI options the plan
+// would add, change or remove, so the dialog can show the diff before the
+// user applies anything. The list is descriptive only: apply_plan() remains
+// the single writer.
+
+function change(section, option, from, to) {
+	return { section: section, option: option, from: from, to: to };
+}
+
+function join_list(list) {
+	let out = '';
+
+	for (let item in list)
+		out += (out == '' ? '' : ' ') + item;
+
+	return out;
+}
+
+function ports_list(value) {
+	let out = [];
+
+	if (type(value) == 'array') {
+		for (let item in value)
+			if (type(item) == 'string' && length(item) > 0)
+				push(out, item);
+	}
+	else if (type(value) == 'string') {
+		for (let item in split(trim(value), ' '))
+			if (length(item) > 0)
+				push(out, item);
+	}
+
+	sort(out);
+
+	return out;
+}
+
+function ports_text(value) {
+	return join_list(ports_list(value));
+}
+
+function option_text(section, option) {
+	let value = section != null ? section[option] : null;
+
+	if (value == null)
+		return null;
+
+	if (type(value) == 'array')
+		return join_list(value);
+
+	return sprintf('%s', value);
+}
+
+function plain_device(name) {
+	let found = null;
+
+	uci.cursor().foreach('network', 'device', function(section) {
+		if (section['.type'] == 'device' && (section.type == null || section.type == '') &&
+		    section.name == name)
+			found = section;
+	});
+
+	return found;
+}
+
+function push_option(out, label, section, option, desired) {
+	let from = option_text(section, option);
+
+	if (from == desired)
+		return;
+
+	push(out, change(label, option, from, desired));
+}
+
+function flag_value(on) {
+	return on ? '1' : null;
+}
+
+function has_other_options(section) {
+	for (let key in section ?? {})
+		if (key != '.name' && key != '.type' && key != '.anonymous' &&
+		    key != '.index' && key != 'name' && key != 'enabled')
+			return true;
+
+	return false;
+}
+
+function changes_bridge(plan) {
+	let out = [];
+	let label = `config device '${plan.name}'`;
+	let section = find_device(plan.name);
+
+	if (plan.action == 'bridge.delete') {
+		push(out, change(label, 'delete', 'present', null));
+
+		for (let sid in bridge_vlan_sections(plan.name))
+			push(out, change(`config bridge-vlan '${sid}'`, 'delete', 'present', null));
+
+		for (let sid in managed_interfaces(plan.name))
+			push(out, change(`config interface '${sid}'`, 'delete', 'present', null));
+
+		for (let port in plan.members ?? []) {
+			let device = plain_device(port);
+			let owned_elsewhere = false;
+
+			for (let bridge in bridges.list())
+				if (bridge.name != plan.name && util.has(bridge.ports, port))
+					owned_elsewhere = true;
+
+			if (!owned_elsewhere && option_text(device, 'isolate') != null)
+				push(out, change(`config device '${port}'`, 'isolate',
+					option_text(device, 'isolate'), null));
+		}
+
+		return out;
+	}
+
+	if (plan.action == 'bridge.create') {
+		push(out, change(label, 'create', null, 'bridge'));
+		push(out, change(label, 'ports', null, join_list(plan.ports)));
+	}
+	else if (section != null) {
+		let from_ports = ports_text(section.ports);
+		let to_ports = ports_text(plan.ports);
+
+		if (from_ports != to_ports)
+			push(out, change(label, 'ports',
+				option_text(section, 'ports'), join_list(plan.ports)));
+	}
+
+	push_option(out, label, section, 'vlan_filtering', flag_value(plan.vlan_filtering));
+	push_option(out, label, section, 'stp', flag_value(plan.stp));
+	push_option(out, label, section, 'igmp_snooping', flag_value(plan.igmp_snooping));
+
+	if (length(managed_interfaces(plan.name)) == 0)
+		push(out, change(`config interface (auto for ${plan.name})`, 'create', null,
+			'proto=none, sm_managed=1'));
+
+	return out;
+}
+
+function current_vlans(device) {
+	let out = {};
+
+	uci.cursor().foreach('network', 'bridge-vlan', function(section) {
+		if (section.device != device)
+			return;
+
+		out[sprintf('%d', int(section.vlan))] = section.ports;
+	});
+
+	return out;
+}
+
+function planned_vlans(plan) {
+	let out = {};
+
+	for (let entry in plan.vlans) {
+		let ports = [];
+
+		for (let member in entry.ports) {
+			if (member.tagged)
+				push(ports, `${member.name}:t`);
+			else if (member.pvid)
+				push(ports, `${member.name}:u*`);
+			else
+				push(ports, `${member.name}:u`);
+		}
+
+		out[sprintf('%d', entry.vlan)] = ports;
+	}
+
+	return out;
+}
+
+function changes_vlan(plan) {
+	let out = [];
+	let current = current_vlans(plan.device);
+	let wanted = planned_vlans(plan);
+	let seen = {};
+
+	for (let id in current) {
+		seen[id] = true;
+
+		if (wanted[id] == null)
+			push(out, change(`config bridge-vlan '${plan.device}/${id}'`, 'delete',
+				ports_text(current[id]), null));
+		else if (ports_text(current[id]) != ports_text(wanted[id]))
+			push(out, change(`config bridge-vlan '${plan.device}/${id}'`, 'ports',
+				option_text({ ports: current[id] }, 'ports'),
+				join_list(wanted[id])));
+	}
+
+	for (let id in wanted)
+		if (seen[id] !== true && current[id] == null)
+			push(out, change(`config bridge-vlan '${plan.device}/${id}'`, 'create',
+				null, join_list(wanted[id])));
+
+	let section = find_device(plan.device);
+
+	push_option(out, `config device '${plan.device}'`, section, 'vlan_filtering',
+		flag_value(length(plan.vlans) > 0));
+
+	return out;
+}
+
+function changes_isolation(plan) {
+	let out = [];
+
+	for (let member in plan.ports) {
+		let section = plain_device(member.name);
+		let label = `config device '${member.name}'`;
+
+		if (section == null) {
+			if (!member.isolated)
+				continue;
+
+			push(out, change(label, 'create', null, 'device'));
+			push(out, change(label, 'isolate', null, '1'));
+			continue;
+		}
+
+		push_option(out, label, section, 'isolate', flag_value(member.isolated));
+	}
+
+	return out;
+}
+
+function changes_port(plan) {
+	let out = [];
+	let section = plain_device(plan.device);
+	let label = `config device '${plan.device}'`;
+
+	if (!plan.enabled) {
+		push_option(out, label, section, 'enabled', '0');
+		return out;
+	}
+
+	if (section == null || option_text(section, 'enabled') == null)
+		return out;
+
+	if (!has_other_options(section))
+		push(out, change(label, 'delete', 'present', null));
+	else
+		push(out, change(label, 'enabled', option_text(section, 'enabled'), null));
+
+	return out;
+}
+
+function preview_plan(plan) {
+	if (plan.action == 'vlan.sync')
+		return changes_vlan(plan);
+
+	if (plan.action == 'isolation.sync')
+		return changes_isolation(plan);
+
+	if (plan.action == 'port.state')
+		return changes_port(plan);
+
+	return changes_bridge(plan);
+}
+
 export function validate(request) {
 	let action = request?.action;
 	let is_vlan = type(action) == 'string' && match(action, /^vlan\./) != null;
@@ -886,6 +1149,7 @@ export function validate(request) {
 	return {
 		ok: true,
 		plan: result.plan,
+		changes: preview_plan(result.plan),
 		disruptive: disruptive,
 		warnings: warnings,
 		sqm: { affected: length(sqm_targets) > 0, interfaces: sqm_targets }

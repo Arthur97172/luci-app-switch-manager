@@ -650,6 +650,63 @@
 	overflow-wrap: anywhere;
 }
 
+/* Change preview ------------------------------------------------------- */
+
+.sm-change-preview {
+	margin-top: 12px;
+	padding: 10px 12px;
+	border: 1px solid var(--sm-border);
+	border-left: 3px solid var(--sm-accent);
+	border-radius: 4px;
+	background: var(--sm-surface-strong);
+	font-size: 0.82rem;
+	color: var(--sm-text);
+}
+
+.sm-preview-title {
+	margin-bottom: 8px;
+	font-weight: 600;
+}
+
+.sm-preview-list {
+	display: flex;
+	flex-direction: column;
+	gap: 6px;
+	max-height: 40vh;
+	max-height: 40dvh;
+	overflow: auto;
+}
+
+.sm-preview-row {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: baseline;
+	gap: 4px 8px;
+	padding-bottom: 4px;
+	border-bottom: 1px solid var(--sm-border);
+}
+
+.sm-preview-row:last-child {
+	padding-bottom: 0;
+	border-bottom: 0;
+}
+
+.sm-preview-section {
+	font-family: monospace;
+	color: var(--sm-text-low);
+	overflow-wrap: anywhere;
+}
+
+.sm-preview-option {
+	font-weight: 600;
+}
+
+.sm-preview-value {
+	margin-left: auto;
+	font-family: monospace;
+	overflow-wrap: anywhere;
+}
+
 /* Pending confirmation banner ------------------------------------------ */
 
 .sm-pending {

@@ -1,12 +1,15 @@
 'use strict';
 
-// Shared validate -> apply flow for configuration pages. Every write goes
-// through validateConfig first, then applyConfig, which arms the server-side
-// rollback timer. A failed step re-enables the dialog buttons and shows a
-// localized message for the backend error code in the supplied node.
+// Shared validate -> preview -> apply flow for configuration pages. Every
+// write goes through validateConfig first, then applyConfig, which arms the
+// server-side rollback timer. The first click shows the UCI options the change
+// will touch; the second click applies them.
+//
+// A failed step re-enables the dialog buttons and shows a localized message
+// for the backend error code in the supplied node.
 //
 // When the backend reports that an enabled SQM instance uses one of the
-// affected devices, the primary button turns into "Apply anyway" and a second
+// affected devices, the primary button turns into "Apply anyway" and another
 // click is required. SQM itself is only read, never configured here.
 
 'require baseclass';
@@ -101,7 +104,56 @@ return baseclass.extend({
 		}
 
 		var acknowledged = primary != null && primary.getAttribute('data-sqm-ack') === '1';
+		var previewed = primary != null && primary.getAttribute('data-sm-preview') === '1';
 		var self = this;
+
+		// The preview sits immediately above the error node, inside the dialog
+		// body, so it shares the dialog's scrolling instead of adding a new
+		// overlay layer.
+		function previewNode() {
+			var parent = errorNode.parentNode;
+			var node = parent ? parent.querySelector('.sm-change-preview') : null;
+
+			if (node == null) {
+				node = E('div', { 'class': 'sm-change-preview', 'style': 'display: none' }, '');
+
+				if (parent)
+					parent.insertBefore(node, errorNode);
+			}
+
+			return node;
+		}
+
+		function hidePreview() {
+			var parent = errorNode.parentNode;
+			var node = parent ? parent.querySelector('.sm-change-preview') : null;
+
+			if (node != null) {
+				node.textContent = '';
+				node.style.display = 'none';
+			}
+		}
+
+		function showPreview(changes) {
+			var node = previewNode();
+			var list = E('div', { 'class': 'sm-preview-list' });
+
+			changes.forEach(function(change) {
+				var from = change.from == null ? _('none') : change.from;
+				var to = change.to == null ? _('none') : change.to;
+
+				list.appendChild(E('div', { 'class': 'sm-preview-row' }, [
+					E('span', { 'class': 'sm-preview-section' }, change.section),
+					E('span', { 'class': 'sm-preview-option' }, change.option),
+					E('span', { 'class': 'sm-preview-value' }, from + ' → ' + to)
+				]));
+			});
+
+			node.textContent = '';
+			node.appendChild(E('div', { 'class': 'sm-preview-title' }, _('Changes to apply')));
+			node.appendChild(list);
+			node.style.display = '';
+		}
 
 		function resetButtons() {
 			buttons.forEach(function(button) { button.disabled = false; });
@@ -114,9 +166,19 @@ return baseclass.extend({
 
 				primary.removeAttribute('data-sqm-ack');
 			}
+
+			if (primary != null && primary.getAttribute('data-sm-preview') === '1') {
+				var previewLabel = primary.getAttribute('data-sm-preview-label');
+
+				if (previewLabel)
+					primary.textContent = previewLabel;
+
+				primary.removeAttribute('data-sm-preview');
+			}
 		}
 
 		function fail(reply) {
+			hidePreview();
 			resetButtons();
 			errorNode.textContent = self.errorText(reply);
 			errorNode.style.display = '';
@@ -129,6 +191,42 @@ return baseclass.extend({
 			.then(function(reply) {
 				if (!reply || reply.status !== 'ok' || !reply.data || reply.data.ok !== true) {
 					fail(reply);
+					return;
+				}
+
+				var changes = reply.data.changes || [];
+
+				// First click: show what will change and wait. Nothing is written
+				// until the user presses the same button again.
+				if (!previewed) {
+					if (changes.length === 0) {
+						buttons.forEach(function(button) { button.disabled = false; });
+						errorNode.textContent = _('No configuration changes.');
+						errorNode.style.display = '';
+						return;
+					}
+
+					showPreview(changes);
+
+					if (primary != null) {
+						primary.setAttribute('data-sm-preview-label', primary.textContent);
+						primary.setAttribute('data-sm-preview', '1');
+						primary.textContent = _('Confirm and apply');
+					}
+
+					buttons.forEach(function(button) { button.disabled = false; });
+					errorNode.style.display = 'none';
+					return;
+				}
+
+				// The configuration changed between the preview and this click
+				// (for example a section was removed elsewhere). Do not arm the
+				// rollback timer for a change that is now empty.
+				if (changes.length === 0) {
+					hidePreview();
+					resetButtons();
+					errorNode.textContent = _('No configuration changes.');
+					errorNode.style.display = '';
 					return;
 				}
 
