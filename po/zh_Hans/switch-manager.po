@@ -4,7 +4,7 @@
 #
 msgid ""
 msgstr ""
-"Project-Id-Version: luci-app-switch-manager 1.4.1\n"
+"Project-Id-Version: luci-app-switch-manager 1.4.2\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-12-06 00:00+0000\n"
 "PO-Revision-Date: 2026-12-06 00:00+0000\n"
@@ -700,3 +700,36 @@ msgstr "无"
 
 msgid "Confirm and apply"
 msgstr "确认并应用"
+
+msgid "An advanced bridge value is invalid."
+msgstr "高级网桥参数的取值无效。"
+
+msgid "Invalid value for %s."
+msgstr "%s的取值无效。"
+
+msgid "Advanced"
+msgstr "高级"
+
+msgid "Bridge priority"
+msgstr "网桥优先级"
+
+msgid "Forward delay (s)"
+msgstr "转发延迟（秒）"
+
+msgid "Hello time (s)"
+msgstr "Hello 时间（秒）"
+
+msgid "Max age (s)"
+msgstr "最大年龄（秒）"
+
+msgid "MAC ageing time (s)"
+msgstr "MAC 老化时间（秒）"
+
+msgid "IGMP robustness"
+msgstr "IGMP 健壮性"
+
+msgid "IGMP query interval (1/100 s)"
+msgstr "IGMP 查询间隔（1/100 秒）"
+
+msgid "STP timers and IGMP parameters are applied by netifd together with the other bridge options. When editing, a value left unchanged is not rewritten."
+msgstr "STP 定时器和 IGMP 参数由 netifd 与其他网桥选项一并生效；编辑时保持数值不变的选项不会被改写。"

@@ -873,6 +873,32 @@
 	font-size: 0.9rem;
 }
 
+.sm-adv-grid {
+	display: grid;
+	grid-template-columns: 1fr;
+	gap: 10px 12px;
+	margin-bottom: 8px;
+}
+
+.sm-adv-field {
+	display: flex;
+	flex-direction: column;
+	gap: 4px;
+	min-width: 0;
+}
+
+.sm-adv-field > span {
+	font-size: 0.78rem;
+	font-weight: 600;
+	color: var(--sm-text);
+}
+
+@media (min-width: 480px) {
+	.sm-adv-grid {
+		grid-template-columns: 1fr 1fr;
+	}
+}
+
 .sm-matrix-head {
 	flex-wrap: wrap;
 	gap: 8px;

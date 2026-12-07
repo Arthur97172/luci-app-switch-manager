@@ -29,6 +29,7 @@ function errorMessages() {
 			'bridge.management_protected': _('The management bridge cannot be modified.'),
 			'bridge.in_use': _('The bridge is still used by a network interface.'),
 			'bridge.invalid_ports': _('The port list is invalid.'),
+			'bridge.invalid_option': _('An advanced bridge value is invalid.'),
 			'bridge.no_ports': _('Select at least one port.'),
 			'bridge.too_many_ports': _('Too many ports were selected.'),
 			'bridge.duplicate_port': _('The same port was selected more than once.'),
@@ -91,6 +92,9 @@ return baseclass.extend({
 		var device = payload.device || '';
 		var members = payload.members || '';
 		var enabled = payload.enabled === true;
+		// rpcd validates the parameter types, so the advanced options are always
+		// sent as an object; an empty object means "leave them unchanged".
+		var advanced = payload.advanced || {};
 		var primary = null;
 
 		// Callers pass [primary, cancel]; pick the action button rather than
@@ -187,7 +191,7 @@ return baseclass.extend({
 		buttons.forEach(function(button) { button.disabled = true; });
 		errorNode.style.display = 'none';
 
-		return api.validateConfig(action, name, ports, vlanFiltering, stp, igmpSnooping, device, members, enabled)
+		return api.validateConfig(action, name, ports, vlanFiltering, stp, igmpSnooping, device, members, enabled, advanced)
 			.then(function(reply) {
 				if (!reply || reply.status !== 'ok' || !reply.data || reply.data.ok !== true) {
 					fail(reply);
@@ -249,7 +253,7 @@ return baseclass.extend({
 					return;
 				}
 
-				return api.applyConfig(action, name, ports, vlanFiltering, stp, igmpSnooping, device, members, 120, enabled)
+				return api.applyConfig(action, name, ports, vlanFiltering, stp, igmpSnooping, device, members, 120, enabled, advanced)
 					.then(function(applied) {
 						if (!applied || applied.status !== 'ok' || !applied.data || applied.data.ok !== true) {
 							fail(applied);

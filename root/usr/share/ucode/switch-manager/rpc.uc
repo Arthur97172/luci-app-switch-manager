@@ -274,7 +274,10 @@ const methods = {
 	getBridges: {
 		call: function() {
 			return call(function() {
-				return { bridges: bridges.list() };
+				return {
+					bridges: bridges.list(),
+					advancedDefaults: bridges.advanced_defaults()
+				};
 			});
 		}
 	},
@@ -322,7 +325,7 @@ const methods = {
 
 	validateConfig: {
 		args: { action: '', name: '', ports: [], vlan_filtering: false, stp: false,
-			igmp_snooping: false, device: '', members: '', enabled: false },
+			igmp_snooping: false, device: '', members: '', enabled: false, advanced: {} },
 		call: function(request) {
 			return call(function() {
 				return config_result(config.validate(request.args ?? {}));
@@ -355,7 +358,8 @@ const methods = {
 
 	applyConfig: {
 		args: { action: '', name: '', ports: [], vlan_filtering: false, stp: false,
-			igmp_snooping: false, device: '', members: '', timeout: 120, enabled: false },
+			igmp_snooping: false, device: '', members: '', timeout: 120, enabled: false,
+			advanced: {} },
 		call: function(request) {
 			return call(function() {
 				return config_result(config.apply(request.args ?? {}, request.args?.timeout));

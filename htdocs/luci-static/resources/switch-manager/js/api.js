@@ -25,11 +25,11 @@ return baseclass.extend({
 	backups: declare('getBackups'),
 
 	validateConfig: declare('validateConfig',
-		[ 'action', 'name', 'ports', 'vlan_filtering', 'stp', 'igmp_snooping', 'device', 'members', 'enabled' ]),
+		[ 'action', 'name', 'ports', 'vlan_filtering', 'stp', 'igmp_snooping', 'device', 'members', 'enabled', 'advanced' ]),
 	backupConfig: declare('backupConfig'),
 	restoreBackup: declare('restoreBackup', [ 'name', 'timeout' ]),
 	applyConfig: declare('applyConfig',
-		[ 'action', 'name', 'ports', 'vlan_filtering', 'stp', 'igmp_snooping', 'device', 'members', 'timeout', 'enabled' ]),
+		[ 'action', 'name', 'ports', 'vlan_filtering', 'stp', 'igmp_snooping', 'device', 'members', 'timeout', 'enabled', 'advanced' ]),
 	confirmConfig: declare('confirmConfig', [ 'token' ]),
 	rollbackConfig: declare('rollbackConfig', [ 'token' ])
 });

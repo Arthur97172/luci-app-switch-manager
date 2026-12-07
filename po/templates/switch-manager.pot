@@ -4,7 +4,7 @@
 #
 msgid ""
 msgstr ""
-"Project-Id-Version: luci-app-switch-manager 1.4.1\n"
+"Project-Id-Version: luci-app-switch-manager 1.4.2\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-12-06 00:00+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
@@ -700,4 +700,37 @@ msgid "none"
 msgstr ""
 
 msgid "Confirm and apply"
+msgstr ""
+
+msgid "An advanced bridge value is invalid."
+msgstr ""
+
+msgid "Invalid value for %s."
+msgstr ""
+
+msgid "Advanced"
+msgstr ""
+
+msgid "Bridge priority"
+msgstr ""
+
+msgid "Forward delay (s)"
+msgstr ""
+
+msgid "Hello time (s)"
+msgstr ""
+
+msgid "Max age (s)"
+msgstr ""
+
+msgid "MAC ageing time (s)"
+msgstr ""
+
+msgid "IGMP robustness"
+msgstr ""
+
+msgid "IGMP query interval (1/100 s)"
+msgstr ""
+
+msgid "STP timers and IGMP parameters are applied by netifd together with the other bridge options. When editing, a value left unchanged is not rewritten."
 msgstr ""

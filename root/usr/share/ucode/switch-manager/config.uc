@@ -32,6 +32,21 @@ const MAX_VLANS = 128;
 const MAX_MEMBERS_LENGTH = 32768;
 const MAX_ISOLATION_PORTS = 32;
 
+// Bridge options handled by netifd for years, so they are available on every
+// supported OpenWrt release. Values are stored in the unit netifd expects:
+// seconds for the STP timers and the MAC ageing time, an integer count for the
+// IGMP robustness, and 1/100 s for the IGMP query interval. The bounds match
+// the kernel checks (bridge/br_stp.c and br_multicast.c).
+const ADVANCED_OPTIONS = [
+	{ key: 'priority', fallback: 32768, min: 0, max: 65535 },
+	{ key: 'forward_delay', fallback: 8, min: 2, max: 30 },
+	{ key: 'hello_time', fallback: 1, min: 1, max: 10 },
+	{ key: 'max_age', fallback: 10, min: 6, max: 40 },
+	{ key: 'ageing_time', fallback: 300, min: 0, max: 86400 },
+	{ key: 'robustness', fallback: 2, min: 1, max: 10 },
+	{ key: 'query_interval', fallback: 12500, min: 100, max: 8640000 }
+];
+
 // Backups live in one fixed directory and are named by this module only, so a
 // request can never name a path. The automatic snapshot is the rollback
 // source; manual snapshots are kept newest-first up to MAX_MANUAL_BACKUPS.
@@ -201,6 +216,64 @@ function port_entry(port) {
 	return null;
 }
 
+function advanced_number(value) {
+	if (type(value) == 'int')
+		return value;
+
+	if (type(value) == 'double') {
+		let number = int(value);
+
+		if (number == value)
+			return number;
+	}
+
+	return null;
+}
+
+// Build the advanced option diff. A null entry means "leave the UCI option
+// alone", so an untouched edit form does not rewrite the bridge section.
+// Values equal to the effective current value are dropped for the same reason.
+// The current values come from bridges.find(), which reads the running bridge
+// and falls back to UCI for bridges that are not up. On create there is no
+// current value: every supplied value is written explicitly so the resulting
+// bridge matches the values the user saw in the form instead of a driver
+// default that may differ.
+function plan_advanced(request, current) {
+	let raw = request?.advanced;
+
+	if (raw == null)
+		return { values: null };
+
+	if (type(raw) != 'object')
+		return { error: [ 'bridge.invalid_option', 'Advanced bridge options must be an object' ] };
+
+	let values = {};
+
+	for (let item in ADVANCED_OPTIONS) {
+		let supplied = raw[item.key];
+
+		if (supplied == null) {
+			values[item.key] = null;
+			continue;
+		}
+
+		let value = advanced_number(supplied);
+
+		if (value == null || value < item.min || value > item.max)
+			return { error: [ 'bridge.invalid_option', 'Advanced bridge option is out of range',
+				{ option: item.key, min: item.min, max: item.max } ] };
+
+		let now = current != null ? advanced_number(current[item.key]) : null;
+
+		if (now == null)
+			now = item.fallback;
+
+		values[item.key] = (current != null && value == now) ? null : value;
+	}
+
+	return { values: values };
+}
+
 function plan_bridge(request) {
 	let action = request?.action;
 	let name = request?.name;
@@ -236,7 +309,7 @@ function plan_bridge(request) {
 
 		return { plan: { action: action, name: name, ports: [], members: members,
 			remove_isolate: members, vlan_filtering: false,
-			stp: false, igmp_snooping: false } };
+			stp: false, igmp_snooping: false, advanced: null } };
 	}
 
 	let ports = request?.ports;
@@ -288,6 +361,11 @@ function plan_bridge(request) {
 			if (seen[port] !== true)
 				push(removed, port);
 
+	let advanced = plan_advanced(request, action == 'bridge.update' ? runtime?.advanced : null);
+
+	if (advanced.error != null)
+		return { error: advanced.error };
+
 	return {
 		plan: {
 			action: action,
@@ -296,7 +374,8 @@ function plan_bridge(request) {
 			remove_isolate: removed,
 			vlan_filtering: request?.vlan_filtering === true,
 			stp: request?.stp === true,
-			igmp_snooping: request?.igmp_snooping === true
+			igmp_snooping: request?.igmp_snooping === true,
+			advanced: advanced.values
 		}
 	};
 }
@@ -723,6 +802,14 @@ function apply_plan(plan) {
 	else
 		cursor.delete('network', sid, 'igmp_snooping');
 
+	if (plan.advanced != null)
+		for (let item in ADVANCED_OPTIONS) {
+			let value = plan.advanced[item.key];
+
+			if (value != null)
+				cursor.set('network', sid, item.key, sprintf('%d', value));
+		}
+
 	ensure_managed_interface(cursor, plan.name);
 	clear_isolate(cursor, plan.remove_isolate, plan.name);
 
@@ -978,6 +1065,26 @@ function changes_bridge(plan) {
 	push_option(out, label, section, 'vlan_filtering', flag_value(plan.vlan_filtering));
 	push_option(out, label, section, 'stp', flag_value(plan.stp));
 	push_option(out, label, section, 'igmp_snooping', flag_value(plan.igmp_snooping));
+
+	// The effective value can come from the running bridge when the UCI option
+	// was never written, so show that value instead of "none" in the preview.
+	let current = plan.advanced != null ? bridges.find(plan.name) : null;
+	let effective = current?.advanced ?? {};
+
+	if (plan.advanced != null)
+		for (let item in ADVANCED_OPTIONS) {
+			let value = plan.advanced[item.key];
+
+			if (value == null)
+				continue;
+
+			let from = option_text(section, item.key);
+
+			if (from == null && effective[item.key] != null)
+				from = sprintf('%d', effective[item.key]);
+
+			push(out, change(label, item.key, from, sprintf('%d', value)));
+		}
 
 	if (length(managed_interfaces(plan.name)) == 0)
 		push(out, change(`config interface (auto for ${plan.name})`, 'create', null,
