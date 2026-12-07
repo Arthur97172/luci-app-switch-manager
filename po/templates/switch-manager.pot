@@ -647,3 +647,45 @@ msgstr ""
 
 msgid "Missing"
 msgstr ""
+
+msgid "Configuration backups"
+msgstr ""
+
+msgid "Network configuration snapshots"
+msgstr ""
+
+msgid "Restoring a snapshot replaces the whole network configuration and is protected by the rollback timer."
+msgstr ""
+
+msgid "Create backup"
+msgstr ""
+
+msgid "No backup yet."
+msgstr ""
+
+msgid "Rollback snapshot"
+msgstr ""
+
+msgid "Manual backup"
+msgstr ""
+
+msgid "Restore"
+msgstr ""
+
+msgid "Restore configuration backup?"
+msgstr ""
+
+msgid "This backup replaces the whole network configuration, including WAN, LAN and other interfaces. If connectivity is lost, the change rolls back automatically unless it is confirmed."
+msgstr ""
+
+msgid "Backup created."
+msgstr ""
+
+msgid "The selected backup no longer exists."
+msgstr ""
+
+msgid "The selected file is not a valid network configuration backup."
+msgstr ""
+
+msgid "The backup name is invalid."
+msgstr ""

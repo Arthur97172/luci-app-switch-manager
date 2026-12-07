@@ -646,3 +646,45 @@ msgstr "可用"
 
 msgid "Missing"
 msgstr "缺失"
+
+msgid "Configuration backups"
+msgstr "配置备份"
+
+msgid "Network configuration snapshots"
+msgstr "网络配置快照"
+
+msgid "Restoring a snapshot replaces the whole network configuration and is protected by the rollback timer."
+msgstr "恢复快照会替换整个网络配置，并受服务端回滚计时器保护。"
+
+msgid "Create backup"
+msgstr "创建备份"
+
+msgid "No backup yet."
+msgstr "暂无备份。"
+
+msgid "Rollback snapshot"
+msgstr "回滚快照"
+
+msgid "Manual backup"
+msgstr "手动备份"
+
+msgid "Restore"
+msgstr "恢复"
+
+msgid "Restore configuration backup?"
+msgstr "恢复配置备份？"
+
+msgid "This backup replaces the whole network configuration, including WAN, LAN and other interfaces. If connectivity is lost, the change rolls back automatically unless it is confirmed."
+msgstr "该备份会替换整个网络配置，包括 WAN、LAN 及其他接口。如果因此失去连接，且未在计时器到期前确认，更改将自动回滚。"
+
+msgid "Backup created."
+msgstr "备份已创建。"
+
+msgid "The selected backup no longer exists."
+msgstr "所选备份已不存在。"
+
+msgid "The selected file is not a valid network configuration backup."
+msgstr "所选文件不是有效的网络配置备份。"
+
+msgid "The backup name is invalid."
+msgstr "备份名称无效。"

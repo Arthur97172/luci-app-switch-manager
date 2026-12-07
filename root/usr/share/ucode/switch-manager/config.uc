@@ -32,6 +32,14 @@ const MAX_VLANS = 128;
 const MAX_MEMBERS_LENGTH = 32768;
 const MAX_ISOLATION_PORTS = 32;
 
+// Backups live in one fixed directory and are named by this module only, so a
+// request can never name a path. The automatic snapshot is the rollback
+// source; manual snapshots are kept newest-first up to MAX_MANUAL_BACKUPS.
+const BACKUP_RE = /^network\.(backup|manual-[0-9]+)$/;
+const MANUAL_BACKUP_RE = /^network\.manual-[0-9]+$/;
+const MAX_MANUAL_BACKUPS = 10;
+const MAX_BACKUP_SIZE = 1048576;
+
 function write_file(path, text, mode) {
 	if (fs.writefile(path, text) == null)
 		return false;
@@ -758,6 +766,65 @@ function reload_network() {
 	}
 }
 
+function backup_entry(name) {
+	let st = fs.lstat(`${BACKUP_DIR}/${name}`);
+
+	if (st == null || st.type != 'file')
+		return null;
+
+	return {
+		name: name,
+		size: st.size,
+		timestamp: int(st.mtime),
+		automatic: name == 'network.backup'
+	};
+}
+
+export function list_backups() {
+	let out = [];
+	let names = fs.lsdir(BACKUP_DIR);
+
+	if (type(names) != 'array')
+		names = [];
+
+	for (let name in names) {
+		if (type(name) != 'string' || !match(name, BACKUP_RE))
+			continue;
+
+		let entry = backup_entry(name);
+
+		if (entry != null)
+			push(out, entry);
+	}
+
+	sort(out, function(a, b) { return b.timestamp - a.timestamp; });
+
+	return { backups: out, retention: MAX_MANUAL_BACKUPS };
+};
+
+// Keep the newest manual snapshots. The automatic rollback snapshot is never
+// pruned here: it is replaced only by the next configuration change.
+function prune_manual() {
+	let names = fs.lsdir(BACKUP_DIR);
+
+	if (type(names) != 'array')
+		return;
+
+	let manual = [];
+
+	for (let name in names)
+		if (type(name) == 'string' && match(name, MANUAL_BACKUP_RE))
+			push(manual, name);
+
+	if (length(manual) <= MAX_MANUAL_BACKUPS)
+		return;
+
+	sort(manual);
+
+	while (length(manual) > MAX_MANUAL_BACKUPS)
+		fs.unlink(`${BACKUP_DIR}/${shift(manual)}`);
+}
+
 export function backup_manual() {
 	if (!mkdir(BACKUP_DIR))
 		return { ok: false, code: 'config.backup_failed', message: 'Unable to create the backup directory' };
@@ -767,12 +834,14 @@ export function backup_manual() {
 	if (text == null)
 		return { ok: false, code: 'config.backup_failed', message: 'Unable to read the network configuration' };
 
-	let path = `${BACKUP_DIR}/network.manual-${int(clock()[0])}`;
+	let name = `network.manual-${int(clock()[0])}`;
 
-	if (!write_file(path, text, 384))
+	if (!write_file(`${BACKUP_DIR}/${name}`, text, 384))
 		return { ok: false, code: 'config.backup_failed', message: 'Unable to write the backup' };
 
-	return { ok: true, path: path, size: length(text), timestamp: int(clock()[0]) };
+	prune_manual();
+
+	return { ok: true, name: name, size: length(text), timestamp: int(clock()[0]) };
 };
 
 export function validate(request) {
@@ -822,6 +891,28 @@ export function validate(request) {
 		sqm: { affected: length(sqm_targets) > 0, interfaces: sqm_targets }
 	};
 };
+
+// ucode's sleep() is not a blocking wait on this platform, so the delay is
+// done by the shell: it sleeps for the full rollback window and only then
+// runs the watchdog, which restores the file unless the change was confirmed
+// in the meantime. The token ties the watchdog to this exact change so a
+// stale watchdog cannot roll back a newer one.
+function start_watchdog(token, seconds) {
+	let command = sprintf("setsid sh -c 'sleep %d; exec /usr/bin/ucode %s %s' >/dev/null 2>&1 &",
+		seconds, ROLLBACK_SCRIPT, token);
+
+	try {
+		let p = fs.popen(command, 'r');
+
+		if (p)
+			p.close();
+
+		return true;
+	}
+	catch (e) {
+		return false;
+	}
+}
 
 function apply_locked(request, timeout) {
 	let check = validate(request);
@@ -874,16 +965,7 @@ function apply_locked(request, timeout) {
 	// runs the watchdog, which restores the file unless the change was
 	// confirmed in the meantime. The token ties the watchdog to this exact
 	// change so a stale watchdog cannot roll back a newer one.
-	let command = sprintf("setsid sh -c 'sleep %d; exec /usr/bin/ucode %s %s' >/dev/null 2>&1 &",
-		seconds, ROLLBACK_SCRIPT, token);
-
-	try {
-		let p = fs.popen(command, 'r');
-
-		if (p)
-			p.close();
-	}
-	catch (e) {
+	if (!start_watchdog(token, seconds)) {
 		restore_network();
 		reload_network();
 		return { ok: false, code: 'config.timer_failed', message: 'Unable to start the rollback timer' };
@@ -981,6 +1063,110 @@ export function rollback(token) {
 
 	try {
 		result = rollback_locked(token);
+	}
+	catch (e) {
+		util.lock_release();
+		die(e);
+	}
+
+	util.lock_release();
+
+	return result;
+};
+
+// Restore a snapshot listed by list_backups(). The snapshot replaces the whole
+// /etc/config/network file, so the pre-restore file is saved first and the
+// same server-side rollback timer protects the restore. The name is always a
+// bare filename that matched BACKUP_RE; no path is accepted.
+function restore_backup_locked(name, timeout) {
+	if (type(name) != 'string' || !match(name, BACKUP_RE))
+		return { ok: false, code: 'config.invalid_backup', message: 'Invalid backup name' };
+
+	let path = `${BACKUP_DIR}/${name}`;
+	let st = fs.lstat(path);
+
+	if (st == null || st.type != 'file' || st.size > MAX_BACKUP_SIZE)
+		return { ok: false, code: 'config.backup_missing', message: 'The backup was not found' };
+
+	let text = fs.readfile(path);
+
+	if (text == null || length(text) > MAX_BACKUP_SIZE)
+		return { ok: false, code: 'config.backup_invalid', message: 'The backup is not a UCI configuration' };
+
+	// A backup must parse as UCI. Checking for at least one section header
+	// rejects an empty or truncated file before it can replace the network
+	// configuration; the rollback timer still protects a bad section set.
+	let uci_like = false;
+
+	for (let line in split(text, '\n')) {
+		let clean = trim(line);
+
+		if (match(clean, /^(config|package)[ \t]/)) {
+			uci_like = true;
+			break;
+		}
+	}
+
+	if (!uci_like)
+		return { ok: false, code: 'config.backup_invalid', message: 'The backup is not a UCI configuration' };
+
+	if (pending() != null)
+		return { ok: false, code: 'config.busy', message: 'A configuration change is already pending' };
+
+	let token = new_token();
+
+	if (!backup_network())
+		return { ok: false, code: 'config.backup_failed', message: 'Unable to create a configuration backup' };
+
+	if (!write_file(NETWORK_FILE, text, 384)) {
+		restore_network();
+		return { ok: false, code: 'config.restore_failed', message: 'Unable to restore the backup' };
+	}
+
+	let seconds = type(timeout) == 'int' ? timeout : 120;
+
+	if (seconds < 30)
+		seconds = 30;
+
+	if (seconds > 300)
+		seconds = 300;
+
+	let state = {
+		token: token,
+		created: int(clock()[0]),
+		expires: int(clock()[0]) + seconds,
+		confirmed: false,
+		rolled_back: false,
+		backup: BACKUP_FILE,
+		action: 'config.restore',
+		name: name
+	};
+
+	if (!write_state(state)) {
+		restore_network();
+		reload_network();
+		return { ok: false, code: 'config.state_failed', message: 'Unable to write the rollback state' };
+	}
+
+	if (!start_watchdog(token, seconds)) {
+		restore_network();
+		reload_network();
+		return { ok: false, code: 'config.timer_failed', message: 'Unable to start the rollback timer' };
+	}
+
+	reload_network();
+
+	return { ok: true, token: token, expires: seconds, backup: BACKUP_FILE, name: name };
+};
+
+export function restore_backup(name, timeout) {
+	if (!util.lock_acquire())
+		return { ok: false, code: 'config.busy', message: 'Another configuration change is in progress' };
+
+	let result;
+
+	try {
+		result = restore_backup_locked(name, timeout);
 	}
 	catch (e) {
 		util.lock_release();

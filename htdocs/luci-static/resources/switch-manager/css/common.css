@@ -200,6 +200,65 @@
 	color: var(--sm-text-low);
 }
 
+/* Configuration backups ---------------------------------------------- */
+
+.sm-backup-head {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: flex-start;
+	justify-content: space-between;
+	gap: 10px;
+}
+
+.sm-backup-head > div {
+	min-width: 0;
+	flex: 1 1 220px;
+}
+
+.sm-backup-status:not(:empty) {
+	margin-top: 10px;
+	font-size: 0.82rem;
+	color: var(--sm-text-low);
+}
+
+.sm-backup-list {
+	margin-top: 6px;
+}
+
+.sm-backup-row {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 6px 12px;
+	padding: 10px 0;
+	border-top: 1px solid var(--sm-border);
+}
+
+.sm-backup-meta {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: baseline;
+	gap: 4px 8px;
+	min-width: 0;
+	flex: 1 1 180px;
+}
+
+.sm-backup-name {
+	font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+	font-size: 0.72rem;
+	color: var(--sm-text-low);
+	overflow-wrap: anywhere;
+}
+
+.sm-backup-time {
+	font-size: 0.78rem;
+	overflow-wrap: anywhere;
+}
+
+.sm-backup-row .btn {
+	flex: none;
+}
+
 /* Cards and grids ------------------------------------------------------ */
 
 .sm-grid {

@@ -338,6 +338,21 @@ const methods = {
 		}
 	},
 
+	getBackups: {
+		call: function() {
+			return call(config.list_backups);
+		}
+	},
+
+	restoreBackup: {
+		args: { name: '', timeout: 120 },
+		call: function(request) {
+			return call(function() {
+				return config_result(config.restore_backup(request.args?.name, request.args?.timeout));
+			});
+		}
+	},
+
 	applyConfig: {
 		args: { action: '', name: '', ports: [], vlan_filtering: false, stp: false,
 			igmp_snooping: false, device: '', members: '', timeout: 120, enabled: false },
