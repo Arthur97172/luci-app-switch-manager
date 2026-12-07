@@ -678,6 +678,12 @@ msgstr "Available"
 msgid "Missing"
 msgstr "Missing"
 
+msgid "Backup Management"
+msgstr "Backup Management"
+
+msgid "Unable to load configuration backups."
+msgstr "Unable to load configuration backups."
+
 msgid "Configuration backups"
 msgstr "Configuration backups"
 

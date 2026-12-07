@@ -677,6 +677,12 @@ msgstr "可用"
 msgid "Missing"
 msgstr "缺失"
 
+msgid "Backup Management"
+msgstr "备份管理"
+
+msgid "Unable to load configuration backups."
+msgstr "无法加载配置备份。"
+
 msgid "Configuration backups"
 msgstr "配置备份"
 
