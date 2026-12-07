@@ -506,6 +506,30 @@ msgstr "该端口将重新启用。"
 msgid "This port carries the management interface or another configured network interface. Disabling it may disconnect this session or interrupt network access; the change will roll back automatically if it is not confirmed."
 msgstr "此端口承载管理接口或其他已配置的网络接口。禁用它可能断开当前会话或中断网络访问；若未确认，更改将自动回滚。"
 
+msgid "Enable EEE"
+msgstr "启用 EEE"
+
+msgid "Disable EEE"
+msgstr "禁用 EEE"
+
+msgid "Enable EEE on %s?"
+msgstr "在 %s 上启用 EEE？"
+
+msgid "Disable EEE on %s?"
+msgstr "在 %s 上禁用 EEE？"
+
+msgid "Energy-efficient Ethernet will be enabled on this port. The link may be renegotiated and briefly interrupt traffic."
+msgstr "将在该端口启用节能以太网。链路可能重新协商并短暂中断流量。"
+
+msgid "Energy-efficient Ethernet will be disabled on this port. The link may be renegotiated and briefly interrupt traffic."
+msgstr "将在该端口禁用节能以太网。链路可能重新协商并短暂中断流量。"
+
+msgid "This port carries the management interface or another configured network interface. Changing its EEE state may disconnect this session or interrupt network access; the change will roll back automatically if it is not confirmed."
+msgstr "此端口承载管理接口或其他已配置的网络接口。更改其 EEE 状态可能断开当前会话或中断网络访问；若未确认，更改将自动回滚。"
+
+msgid "Energy-efficient Ethernet is not supported on this port."
+msgstr "该端口不支持节能以太网。"
+
 msgid "The bridge name is invalid."
 msgstr "网桥名称无效。"
 

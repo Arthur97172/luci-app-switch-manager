@@ -507,6 +507,30 @@ msgstr "The port will be administratively enabled again."
 msgid "This port carries the management interface or another configured network interface. Disabling it may disconnect this session or interrupt network access; the change will roll back automatically if it is not confirmed."
 msgstr "This port carries the management interface or another configured network interface. Disabling it may disconnect this session or interrupt network access; the change will roll back automatically if it is not confirmed."
 
+msgid "Enable EEE"
+msgstr "Enable EEE"
+
+msgid "Disable EEE"
+msgstr "Disable EEE"
+
+msgid "Enable EEE on %s?"
+msgstr "Enable EEE on %s?"
+
+msgid "Disable EEE on %s?"
+msgstr "Disable EEE on %s?"
+
+msgid "Energy-efficient Ethernet will be enabled on this port. The link may be renegotiated and briefly interrupt traffic."
+msgstr "Energy-efficient Ethernet will be enabled on this port. The link may be renegotiated and briefly interrupt traffic."
+
+msgid "Energy-efficient Ethernet will be disabled on this port. The link may be renegotiated and briefly interrupt traffic."
+msgstr "Energy-efficient Ethernet will be disabled on this port. The link may be renegotiated and briefly interrupt traffic."
+
+msgid "This port carries the management interface or another configured network interface. Changing its EEE state may disconnect this session or interrupt network access; the change will roll back automatically if it is not confirmed."
+msgstr "This port carries the management interface or another configured network interface. Changing its EEE state may disconnect this session or interrupt network access; the change will roll back automatically if it is not confirmed."
+
+msgid "Energy-efficient Ethernet is not supported on this port."
+msgstr "Energy-efficient Ethernet is not supported on this port."
+
 msgid "The bridge name is invalid."
 msgstr "The bridge name is invalid."
 

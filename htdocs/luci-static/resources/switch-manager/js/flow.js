@@ -38,6 +38,7 @@ function errorMessages() {
 			'port.invalid_state': _('The port state must be either enabled or disabled.'),
 			'port.not_found': _('The port was not found.'),
 			'port.not_bridgeable': _('This interface cannot be used as a bridge port.'),
+			'port.eee_unsupported': _('Energy-efficient Ethernet is not supported on this port.'),
 			'vlan.invalid_id': _('VLAN ID must be between 1 and 4094.'),
 			'vlan.duplicate': _('This VLAN ID is already used on the bridge.'),
 			'vlan.invalid_members': _('The VLAN membership data is invalid.'),

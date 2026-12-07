@@ -418,6 +418,48 @@ function plan_port(request) {
 	};
 }
 
+// EEE is a netifd device option rather than a PHY register write: netifd asks
+// the driver to change the Energy-Efficient Ethernet state of the port. The
+// control is only offered when ethtool observed actual EEE support, so a port
+// whose driver has no EEE can never receive the option through the API.
+function plan_eee(request) {
+	if (request?.action != 'port.eee')
+		return { error: [ 'config.invalid_action', 'Unknown configuration action' ] };
+
+	let name = request?.device;
+
+	if (!util.ifname_valid(name))
+		return { error: [ 'port.invalid', 'Invalid interface name', { port: name } ] };
+
+	if (type(request?.enabled) != 'bool')
+		return { error: [ 'port.invalid_state', 'The port state must be a boolean' ] };
+
+	let listed = false;
+
+	for (let port in providers.listPorts())
+		if (port.name == name)
+			listed = true;
+
+	if (!listed)
+		return { error: [ 'port.not_found', 'Port not found', { port: name } ] };
+
+	let eee = providers.portDetails(name)?.eee;
+
+	if (eee?.supported !== true)
+		return { error: [ 'port.eee_unsupported', 'Energy-efficient Ethernet is not supported on this port',
+			{ port: name } ] };
+
+	return {
+		plan: {
+			action: 'port.eee',
+			device: name,
+			enabled: request.enabled,
+			current: eee.enabled,
+			management: bridges.carries_management(name)
+		}
+	};
+}
+
 function plan_vlan(request) {
 	let device = request?.device;
 
@@ -751,6 +793,24 @@ function apply_plan(plan) {
 		else {
 			cursor.set('network', sid, 'enabled', '0');
 		}
+
+		return cursor.commit('network');
+	}
+
+	if (plan.action == 'port.eee') {
+		let sid = null;
+
+		cursor.foreach('network', 'device', function(s) {
+			if (s.name == plan.device && (s.type == null || s.type == ''))
+				sid = s['.name'];
+		});
+
+		if (sid == null) {
+			sid = cursor.add('network', 'device');
+			cursor.set('network', sid, 'name', plan.device);
+		}
+
+		cursor.set('network', sid, 'eee', plan.enabled ? '1' : '0');
 
 		return cursor.commit('network');
 	}
@@ -1201,6 +1261,16 @@ function changes_port(plan) {
 	return out;
 }
 
+function changes_eee(plan) {
+	let out = [];
+	let section = plain_device(plan.device);
+	let label = `config device '${plan.device}'`;
+
+	push_option(out, label, section, 'eee', plan.enabled ? '1' : '0');
+
+	return out;
+}
+
 function preview_plan(plan) {
 	if (plan.action == 'vlan.sync')
 		return changes_vlan(plan);
@@ -1211,6 +1281,9 @@ function preview_plan(plan) {
 	if (plan.action == 'port.state')
 		return changes_port(plan);
 
+	if (plan.action == 'port.eee')
+		return changes_eee(plan);
+
 	return changes_bridge(plan);
 }
 
@@ -1219,8 +1292,10 @@ export function validate(request) {
 	let is_vlan = type(action) == 'string' && match(action, /^vlan\./) != null;
 	let is_isolation = action == 'isolation.sync';
 	let is_port = action == 'port.state';
+	let is_eee = action == 'port.eee';
 	let result = is_vlan ? plan_vlan(request)
 		: is_isolation ? plan_isolation(request)
+		: is_eee ? plan_eee(request)
 		: is_port ? plan_port(request)
 		: plan_bridge(request);
 
@@ -1232,10 +1307,11 @@ export function validate(request) {
 
 	// VLAN changes on the bridge that carries a management address can cut the
 	// current session. They are allowed because the rollback timer protects
-	// them, but the caller is told before applying.
+	// them, but the caller is told before applying. An EEE change also
+	// renegotiates the link, so it is treated the same way.
 	if (result.plan.management === true) {
-		if (is_port) {
-			if (result.plan.enabled === false) {
+		if (is_port || is_eee) {
+			if (is_eee || result.plan.enabled === false) {
 				push(warnings, 'management_interface');
 				disruptive = true;
 			}
