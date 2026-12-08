@@ -49,7 +49,8 @@ cat > "$R/etc/config/network" <<'EOF'
 config device
 	option name 'br-lan'
 	option type 'bridge'
-	list ports 'lan1' 'lan2'
+	list ports 'lan1'
+	list ports 'lan2'
 EOF
 
 mkport() {

@@ -33,6 +33,11 @@ const MAX_VLANS = 128;
 const MAX_MEMBERS_LENGTH = 32768;
 const MAX_ISOLATION_PORTS = 32;
 
+// The watchdog normally restores an unconfirmed change at its deadline. A
+// short grace period keeps a late watchdog and a new apply from racing at the
+// exact second the deadline passes.
+const EXPIRY_GRACE = 10;
+
 // Bridge options handled by netifd for years, so they are available on every
 // supported OpenWrt release. Values are stored in the unit netifd expects:
 // seconds for the STP timers and the MAC ageing time, an integer count for the
@@ -112,6 +117,15 @@ export function pending() {
 		return null;
 
 	return state;
+};
+
+// True once the confirmation window plus the grace period has passed. The
+// state remains readable so the UI can still offer Confirm and Rollback.
+function expired(state) {
+	if (state == null || type(state.expires) != 'int')
+		return false;
+
+	return int(clock()[0]) > state.expires + EXPIRY_GRACE;
 };
 
 function token_valid(token) {
@@ -989,6 +1003,28 @@ function reload_network() {
 	}
 }
 
+// Recover an unconfirmed change whose watchdog never restored it, for example
+// because the watchdog process was killed or could not take the lock. Called
+// under the configuration lock, so no confirm or apply can race with it.
+// Returns null when there is nothing to recover, an error object when the
+// restore failed, and an ok object after a successful recovery.
+function recover_expired(state) {
+	if (!expired(state))
+		return null;
+
+	if (!restore_network())
+		return { ok: false, code: 'config.restore_failed',
+			message: 'Unable to restore the expired configuration' };
+
+	state.rolled_back = true;
+	state.rolled_back_at = int(clock()[0]);
+	state.error = 'expired_without_watchdog';
+	write_state(state);
+	reload_network();
+
+	return { ok: true };
+}
+
 function backup_entry(name) {
 	let st = fs.lstat(`${BACKUP_DIR}/${name}`);
 
@@ -1454,15 +1490,25 @@ function start_watchdog(token, seconds) {
 }
 
 function apply_locked(request, timeout) {
+	// Recover before validating: an expired change still needs to be rolled
+	// back, and the validation must read the configuration that will actually
+	// be in effect when the new plan is applied.
+	let active = pending();
+
+	if (active != null) {
+		let recovered = recover_expired(active);
+
+		if (recovered != null && recovered.ok === false)
+			return recovered;
+
+		if (recovered == null)
+			return { ok: false, code: 'config.busy', message: 'A configuration change is already pending' };
+	}
+
 	let check = validate(request);
 
 	if (!check.ok)
 		return { ok: false, code: check.code, message: check.message, params: check.params };
-
-	let active = pending();
-
-	if (active != null)
-		return { ok: false, code: 'config.busy', message: 'A configuration change is already pending' };
 
 	let token = new_token();
 
@@ -1507,6 +1553,15 @@ function apply_locked(request, timeout) {
 	if (!start_watchdog(token, seconds)) {
 		restore_network();
 		reload_network();
+
+		// The change is already restored, so it must not keep the pending
+		// slot occupied: without this a failed fork would block every later
+		// apply until the user found the Rollback button.
+		state.rolled_back = true;
+		state.rolled_back_at = int(clock()[0]);
+		state.error = 'timer_failed';
+		write_state(state);
+
 		return { ok: false, code: 'config.timer_failed', message: 'Unable to start the rollback timer' };
 	}
 
@@ -1649,8 +1704,17 @@ function restore_backup_locked(name, timeout) {
 	if (!uci_like)
 		return { ok: false, code: 'config.backup_invalid', message: 'The backup is not a UCI configuration' };
 
-	if (pending() != null)
-		return { ok: false, code: 'config.busy', message: 'A configuration change is already pending' };
+	let active = pending();
+
+	if (active != null) {
+		let recovered = recover_expired(active);
+
+		if (recovered != null && recovered.ok === false)
+			return recovered;
+
+		if (recovered == null)
+			return { ok: false, code: 'config.busy', message: 'A configuration change is already pending' };
+	}
 
 	let token = new_token();
 
@@ -1690,6 +1754,15 @@ function restore_backup_locked(name, timeout) {
 	if (!start_watchdog(token, seconds)) {
 		restore_network();
 		reload_network();
+
+		// The change is already restored, so it must not keep the pending
+		// slot occupied: without this a failed fork would block every later
+		// apply until the user found the Rollback button.
+		state.rolled_back = true;
+		state.rolled_back_at = int(clock()[0]);
+		state.error = 'timer_failed';
+		write_state(state);
+
 		return { ok: false, code: 'config.timer_failed', message: 'Unable to start the rollback timer' };
 	}
 
