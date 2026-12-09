@@ -246,29 +246,40 @@ export function is_bridge_member(name) {
 	return null;
 };
 
-// True when the netdev carries a management address, either as a member of the
-// management bridge or as the device of an L3 interface.
-export function carries_management(name) {
-	for (let bridge in list())
-		if (bridge.management && util.has(bridge.ports, name))
-			return true;
+// Build the management set once for a page that inspects many ports. A netdev
+// is management-bearing when it is a member of the management bridge or the
+// device of a configured L3 interface.
+export function management_map() {
+	let out = {};
 
-	let found = false;
+	for (let bridge in list()) {
+		if (!bridge.management)
+			continue;
+
+		for (let port in bridge.ports)
+			out[port] = true;
+	}
 
 	uci.cursor().foreach('network', 'interface', function(section) {
-		if (found || section.sm_managed == '1')
+		if (section.sm_managed == '1')
 			return;
 
 		if (section.proto == null || section.proto == 'none')
 			return;
 
-		if (section.device == name)
-			found = true;
+		if (type(section.device) == 'string')
+			out[section.device] = true;
 
 		for (let part in split(section.ifname ?? '', ' '))
-			if (part == name)
-				found = true;
+			if (part != '')
+				out[part] = true;
 	});
 
-	return found;
+	return out;
+};
+
+// True when the netdev carries a management address, either as a member of the
+// management bridge or as the device of an L3 interface.
+export function carries_management(name) {
+	return management_map()[name] === true;
 };

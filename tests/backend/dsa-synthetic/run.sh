@@ -149,6 +149,12 @@ mkport lan5 p5 02000000 mt7531
 mkport lan6 p6 02000000 mt7531
 mkdir -p "$NET/lan1/brport"
 printf '1\n' > "$NET/lan1/brport/isolated"
+# The first switch exposes a device-tree model; the second only a compatible
+# string. Both are reported, with the source named.
+mkdir -p "$NET/lan1/device/of_node" "$NET/lan5/device/of_node"
+printf 'MT7530 Test Switch\n' > "$NET/lan1/device/of_node/model"
+printf 'mediatek,mt7530\n' > "$NET/lan1/device/of_node/compatible"
+printf 'mediatek,mt7531\n' > "$NET/lan5/device/of_node/compatible"
 write_links_dsa
 run_scene dsa
 

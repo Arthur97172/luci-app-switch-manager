@@ -4,7 +4,7 @@
 #
 msgid ""
 msgstr ""
-"Project-Id-Version: luci-app-switch-manager 1.4.2\n"
+"Project-Id-Version: luci-app-switch-manager 1.5.0\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-12-06 00:00+0000\n"
 "PO-Revision-Date: 2026-12-06 00:00+0000\n"
@@ -805,3 +805,48 @@ msgstr "MTU 超出此接口支持的范围。"
 
 msgid "Ethernet interfaces"
 msgstr "以太网接口"
+
+msgid "Front panel"
+msgstr "前面板"
+
+msgid "Transceiver"
+msgstr "光模块"
+
+msgid "Identifier"
+msgstr "标识"
+
+msgid "Connector"
+msgstr "接口类型"
+
+msgid "Vendor"
+msgstr "厂商"
+
+msgid "Part number"
+msgstr "型号"
+
+msgid "Serial number"
+msgstr "序列号"
+
+msgid "Date code"
+msgstr "生产日期"
+
+msgid "Bit rate"
+msgstr "标称速率"
+
+msgid "Distance"
+msgstr "传输距离"
+
+msgid "Temperature"
+msgstr "温度"
+
+msgid "Voltage"
+msgstr "电压"
+
+msgid "Current"
+msgstr "电流"
+
+msgid "TX power"
+msgstr "发送光功率"
+
+msgid "RX power"
+msgstr "接收光功率"

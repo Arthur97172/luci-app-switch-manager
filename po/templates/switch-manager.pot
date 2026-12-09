@@ -4,7 +4,7 @@
 #
 msgid ""
 msgstr ""
-"Project-Id-Version: luci-app-switch-manager 1.4.2\n"
+"Project-Id-Version: luci-app-switch-manager 1.5.0\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-12-06 00:00+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
@@ -805,4 +805,49 @@ msgid "The MTU is outside the range supported by this interface."
 msgstr ""
 
 msgid "Ethernet interfaces"
+msgstr ""
+
+msgid "Front panel"
+msgstr ""
+
+msgid "Transceiver"
+msgstr ""
+
+msgid "Identifier"
+msgstr ""
+
+msgid "Connector"
+msgstr ""
+
+msgid "Vendor"
+msgstr ""
+
+msgid "Part number"
+msgstr ""
+
+msgid "Serial number"
+msgstr ""
+
+msgid "Date code"
+msgstr ""
+
+msgid "Bit rate"
+msgstr ""
+
+msgid "Distance"
+msgstr ""
+
+msgid "Temperature"
+msgstr ""
+
+msgid "Voltage"
+msgstr ""
+
+msgid "Current"
+msgstr ""
+
+msgid "TX power"
+msgstr ""
+
+msgid "RX power"
 msgstr ""

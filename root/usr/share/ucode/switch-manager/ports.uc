@@ -50,6 +50,69 @@ function eee_info(name) {
 	return { supported: null, enabled: null, evidence: 'ethtool:no EEE data' };
 }
 
+// Field value from `ethtool --module-info` output. Each line has the form
+// `Label : value`; labels may contain spaces and parentheses, so the exact
+// label is matched rather than a prefix.
+function module_field(out, label) {
+	for (let line in split(out, '\n')) {
+		let m = match(line, /^[ \t]*([^:]+?)[ \t]*:[ \t]*(.*?)[ \t]*$/);
+
+		if (m != null && m[1] == label && m[2] != '')
+			return m[2];
+	}
+
+	return null;
+}
+
+// Read-only SFP/transceiver diagnostics. Only ethtool's module information is
+// used; the interface name is validated and never interpolated from request
+// input beyond the fixed command. Absence of a module is reported, not shown
+// as an error.
+function transceiver_info(name) {
+	if (!util.ifname_valid(name))
+		return { present: false, reason: 'invalid interface name' };
+
+	if (!has_ethtool())
+		return { present: false, reason: 'ethtool unavailable' };
+
+	let p = fs.popen(sprintf('ethtool --module-info %s 2>/dev/null', name), 'r');
+
+	if (p == null)
+		return { present: false, reason: 'ethtool failed' };
+
+	let out = p.read('all') ?? '';
+
+	p.close();
+
+	if (match(out, /Cannot get module info|not supported|No module|EOPNOTSUPP/i) != null)
+		return { present: false, reason: 'module information unavailable' };
+
+	let identifier = module_field(out, 'Identifier');
+
+	if (identifier == null)
+		return { present: false, reason: 'no module information' };
+
+	return {
+		present: true,
+		identifier: identifier,
+		connector: module_field(out, 'Connector'),
+		vendor: module_field(out, 'Vendor name'),
+		partNumber: module_field(out, 'Vendor PN'),
+		serial: module_field(out, 'Vendor SN'),
+		dateCode: module_field(out, 'Date code'),
+		bitRate: module_field(out, 'BR, Nominal'),
+		distance: module_field(out, 'Length (SMF)') ??
+			module_field(out, 'Length (SMF,km)') ??
+			module_field(out, 'Length (50um)') ??
+			module_field(out, 'Length (50um,OM3)'),
+		temperature: module_field(out, 'Temperature'),
+		voltage: module_field(out, 'Voltage'),
+		current: module_field(out, 'Current'),
+		txPower: module_field(out, 'TX power'),
+		rxPower: module_field(out, 'RX power')
+	};
+}
+
 function connect() {
 	if (bus == null) {
 		try {
@@ -210,7 +273,9 @@ function is_other_ethernet(entry, skip) {
 	return util.driver(name) != null;
 }
 
-function ethernet_summary(entry) {
+function ethernet_summary(entry, context) {
+	context = context ?? {};
+
 	let name = entry.ifname;
 	let state = link_state(name, true);
 
@@ -233,7 +298,9 @@ function ethernet_summary(entry) {
 		min_mtu: entry.min_mtu ?? util.sysfs_int(name, 'min_mtu'),
 		max_mtu: entry.max_mtu ?? util.sysfs_int(name, 'max_mtu'),
 		bridge: entry.master ?? null,
-		management: bridges.carries_management(name),
+		management: context.management != null
+			? context.management[name] === true
+			: bridges.carries_management(name),
 		// These are plain kernel netdevs, so the administrative state and MTU
 		// can be persisted by netifd on a `config device` section exactly as
 		// for a switch port.
@@ -245,8 +312,9 @@ function ethernet_summary(entry) {
 	};
 }
 
-function port_summary(entry, meta) {
+function port_summary(entry, meta, context) {
 	meta = meta ?? {};
+	context = context ?? {};
 
 	let name = entry.ifname;
 	let status = device_status(name) ?? {};
@@ -262,14 +330,16 @@ function port_summary(entry, meta) {
 		kind: meta.kind ?? 'dsa_port',
 		link: state.link,
 		adminUp: util.has(entry.flags ?? [], 'UP'),
-		management: bridges.carries_management(name),
+		management: context.management != null
+			? context.management[name] === true
+			: bridges.carries_management(name),
 		operstate: state.operstate,
 		speed: state.speed,
 		duplex: state.duplex,
 		autoneg: status.autoneg ?? null,
 		mtu: entry.mtu ?? util.sysfs_int(name, 'mtu'),
 		bridge: entry.master ?? null,
-		vlans: vlans.membership(name),
+		vlans: context.vlans != null ? (context.vlans[name] ?? []) : vlans.membership(name),
 		capabilities: {
 			adminState: util.stat_is_file(`${util.SYS_NET}/${name}/flags`) ? 'supported' : 'unknown',
 			eee: 'unknown'
@@ -280,6 +350,12 @@ function port_summary(entry, meta) {
 export function list() {
 	let out = [];
 	let owners = {};
+	// One management lookup and one RTNL VLAN dump for the whole list, rather
+	// than two subprocess/UCI scans and a dump per port.
+	let context = {
+		management: bridges.management_map(),
+		vlans: vlans.membership_map()
+	};
 
 	for (let dev in discovery.devices())
 		for (let port in dev.ports)
@@ -289,7 +365,7 @@ export function list() {
 		if (discovery.kind(entry) != 'dsa_port')
 			continue;
 
-		let port = port_summary(entry);
+		let port = port_summary(entry, null, context);
 
 		port.deviceId = owners[entry.ifname] ?? null;
 		push(out, port);
@@ -306,6 +382,7 @@ export function ethernet() {
 	let entries = {};
 	let names = [];
 	let skip = conduits();
+	let context = { management: bridges.management_map() };
 
 	for (let entry in links.all()) {
 		if (!is_other_ethernet(entry, skip))
@@ -317,7 +394,7 @@ export function ethernet() {
 
 	// Stable order by interface name, independent of kernel link order.
 	for (let name in sort(names))
-		push(out, ethernet_summary(entries[name]));
+		push(out, ethernet_summary(entries[name], context));
 
 	return out;
 };
@@ -434,6 +511,7 @@ export function details(name, meta) {
 	port.supportedModes = status['link-supported'] ?? null;
 	port.advertisedModes = status['link-advertising'] ?? null;
 	port.eee = eee_info(name);
+	port.transceiver = transceiver_info(name);
 	port.features = null;
 	port.statistics = counters;
 

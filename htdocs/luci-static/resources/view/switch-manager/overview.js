@@ -9,6 +9,7 @@
 'require switch-manager.js.pending as pending';
 'require switch-manager.js.live as live';
 'require switch-manager.js.capability-panel as capabilityPanel';
+'require switch-manager.js.front-panel as frontPanel';
 
 function loadStyles() {
 	[ 'common.css', 'responsive.css' ].forEach(function(name) {
@@ -286,6 +287,11 @@ return view.extend({
 			children.push(E('h3', { 'class': 'sm-section-title' }, _('Switch devices')));
 			children.push(E('div', { 'class': 'sm-grid' }, deviceList.map(deviceCard)));
 		}
+
+		var panel = frontPanel.build(portList);
+
+		if (panel)
+			children.push(panel);
 
 		if (portList.length) {
 			children.push(E('h3', { 'class': 'sm-section-title' }, _('Switch ports')));

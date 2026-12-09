@@ -27,6 +27,11 @@ jobs:
       - name: Check translation consistency
         run: python3 -I tests/i18n/check.py
 
+      - name: Check frontend views and apply flow
+        run: |
+          node tests/frontend/render-smoke.js
+          node tests/frontend/flow-sqm.js
+
   build:
     needs: tests
     runs-on: ubuntu-latest
