@@ -26,6 +26,12 @@ const STATE_DIR = '/tmp/switch-manager';
 const STATE_FILE = STATE_DIR + '/state.json';
 const BACKUP_DIR = '/etc/switch-manager';
 const BACKUP_FILE = BACKUP_DIR + '/network.backup';
+// A pending change is normally protected by the /tmp watchdog. `/tmp` does not
+// survive a reboot, so a copy of the applied file and a small marker are kept
+// on persistent storage; boot.uc restores the backup before netifd starts if
+// the change was never confirmed and the file was not modified afterwards.
+const PENDING_FILE = BACKUP_DIR + '/pending.json';
+const PENDING_COPY = BACKUP_DIR + '/pending.network';
 const ROLLBACK_SCRIPT = '/usr/share/ucode/switch-manager/rollback.uc';
 const BRIDGE_RE = /^br-[A-Za-z0-9_.-]{1,12}$/;
 const TOKEN_RE = /^[A-Fa-f0-9-]{16,64}$/;
@@ -76,10 +82,21 @@ function mkdir(path) {
 	// or backup directory to another location.
 	let st = fs.lstat(path);
 
-	if (st != null)
-		return st.type == 'directory';
+	if (st != null) {
+		if (st.type != 'directory')
+			return false;
 
-	return fs.mkdir(path) != null;
+		fs.chmod(path, 448);
+
+		return true;
+	}
+
+	if (fs.mkdir(path) == null)
+		return false;
+
+	fs.chmod(path, 448);
+
+	return true;
 }
 
 export function read_state() {
@@ -108,6 +125,55 @@ function write_state(state) {
 		return false;
 
 	return fs.rename(tmp, STATE_FILE) != null;
+}
+
+// Persist the boot guard. The applied copy is written first, then the marker
+// that references it. A crash between the two leaves only an unreferenced
+// copy, which boot.uc ignores; the reverse order could leave a marker whose
+// comparison file is missing and therefore cannot prove the file is unchanged.
+function write_pending(state) {
+	if (!mkdir(BACKUP_DIR))
+		return false;
+
+	let applied = fs.readfile(NETWORK_FILE);
+
+	if (applied == null || !write_file(PENDING_COPY, applied, 384))
+		return false;
+
+	let marker = {
+		token: state.token,
+		created: state.created,
+		expires: state.expires,
+		backup: BACKUP_FILE,
+		applied: PENDING_COPY,
+		action: state.action,
+		name: state.name
+	};
+	let tmp = PENDING_FILE + '.tmp';
+
+	if (!write_file(tmp, sprintf('%J', marker), 384)) {
+		fs.unlink(PENDING_COPY);
+		return false;
+	}
+
+	if (fs.rename(tmp, PENDING_FILE) == null) {
+		fs.unlink(tmp);
+		fs.unlink(PENDING_COPY);
+		return false;
+	}
+
+	return true;
+}
+
+// Remove the marker before the applied copy, so an interruption can never
+// leave a marker that points at a missing file. Returns false only when the
+// marker is still present after the attempt; the caller must then refuse to
+// confirm, because a reboot would restore an already-confirmed change.
+function clear_pending() {
+	fs.unlink(PENDING_FILE);
+	fs.unlink(PENDING_COPY);
+
+	return fs.lstat(PENDING_FILE) == null;
 }
 
 export function pending() {
@@ -1016,6 +1082,8 @@ function recover_expired(state) {
 		return { ok: false, code: 'config.restore_failed',
 			message: 'Unable to restore the expired configuration' };
 
+	clear_pending();
+
 	state.rolled_back = true;
 	state.rolled_back_at = int(clock()[0]);
 	state.error = 'expired_without_watchdog';
@@ -1545,12 +1613,28 @@ function apply_locked(request, timeout) {
 		return { ok: false, code: 'config.state_failed', message: 'Unable to write the rollback state' };
 	}
 
+	// Unlike the watchdog, this survives a reboot. Failure is treated as a
+	// failed apply rather than leaving a change that could not be recovered.
+	if (!write_pending(state)) {
+		clear_pending();
+		restore_network();
+		reload_network();
+
+		state.rolled_back = true;
+		state.rolled_back_at = int(clock()[0]);
+		state.error = 'persist_failed';
+		write_state(state);
+
+		return { ok: false, code: 'config.state_failed', message: 'Unable to persist the rollback state' };
+	}
+
 	// ucode's sleep() is not a blocking wait on this platform, so the delay is
 	// done by the shell: it sleeps for the full rollback window and only then
 	// runs the watchdog, which restores the file unless the change was
 	// confirmed in the meantime. The token ties the watchdog to this exact
 	// change so a stale watchdog cannot roll back a newer one.
 	if (!start_watchdog(token, seconds)) {
+		clear_pending();
 		restore_network();
 		reload_network();
 
@@ -1604,6 +1688,11 @@ function confirm_locked(token) {
 	if (state.rolled_back)
 		return { ok: false, code: 'config.rolled_back', message: 'The configuration was already rolled back' };
 
+	// Remove the boot marker before recording the confirmation. If it stays,
+	// a reboot would restore a change the user has already accepted.
+	if (!clear_pending())
+		return { ok: false, code: 'config.state_failed', message: 'Unable to clear the rollback marker' };
+
 	state.confirmed = true;
 	state.confirmed_at = int(clock()[0]);
 
@@ -1640,6 +1729,10 @@ function rollback_locked(token) {
 
 	if (!restore_network())
 		return { ok: false, code: 'config.restore_failed', message: 'Unable to restore the backup' };
+
+	// The file no longer matches the applied copy, so the boot guard would
+	// also refuse to act; removing the marker keeps it from lingering.
+	clear_pending();
 
 	state.rolled_back = true;
 	state.rolled_back_at = int(clock()[0]);
@@ -1751,7 +1844,21 @@ function restore_backup_locked(name, timeout) {
 		return { ok: false, code: 'config.state_failed', message: 'Unable to write the rollback state' };
 	}
 
+	if (!write_pending(state)) {
+		clear_pending();
+		restore_network();
+		reload_network();
+
+		state.rolled_back = true;
+		state.rolled_back_at = int(clock()[0]);
+		state.error = 'persist_failed';
+		write_state(state);
+
+		return { ok: false, code: 'config.state_failed', message: 'Unable to persist the rollback state' };
+	}
+
 	if (!start_watchdog(token, seconds)) {
+		clear_pending();
 		restore_network();
 		reload_network();
 

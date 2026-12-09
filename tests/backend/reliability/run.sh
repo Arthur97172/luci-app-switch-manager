@@ -7,6 +7,13 @@
 #      new change is applied with a fresh token instead of returning busy.
 #   2. The rollback watchdog waits for the configuration lock instead of
 #      dropping the rollback when it cannot acquire it immediately.
+#   3. The boot guard restores an unconfirmed change when the network file
+#      still matches the applied copy, and removes the marker and copy.
+#   4. The boot guard refuses to restore when the network file changed after
+#      the apply, and still removes the marker and copy.
+#   5. A marker whose backup path is outside /etc/switch-manager is discarded
+#      without touching the network file.
+#   6. With no marker at all, the boot guard leaves the network file alone.
 #
 # This validates backend logic only, against a synthetic DSA/sysfs fixture.
 # It is not a substitute for testing on real hardware.
@@ -26,6 +33,11 @@ if [ ! -x "$ROOTFS/usr/bin/ucode" ]; then
 	exit 1
 fi
 
+fail() {
+	echo "$*" >&2
+	exit 1
+}
+
 WORK=$(mktemp -d "$(dirname -- "$ROOTFS")/sm-reliability.XXXXXX")
 trap 'rm -rf "$WORK"' EXIT INT TERM
 
@@ -33,6 +45,7 @@ R=$WORK/rootfs
 cp -a "$ROOTFS" "$R"
 rm -rf "$R/usr/share/ucode/switch-manager"
 cp -a "$SRC/root/usr/share/ucode/switch-manager" "$R/usr/share/ucode/"
+cp -a "$SRC/root/etc/." "$R/etc/"
 mkdir -p "$R/test" "$R/test-bin" "$R/test-fixtures" "$R/sys/class/net" \
 	"$R/etc/switch-manager" "$R/tmp/switch-manager"
 [ -e "$R/dev/null" ] || sudo mknod -m 666 "$R/dev/null" c 1 3
@@ -170,6 +183,110 @@ grep -q '"rolled_back": true' "$STATE"
 grep -q '"error": null' "$STATE"
 
 echo "   watchdog waited for the lock and restored the backup"
+
+boot_guard() {
+	sudo chroot "$R" /usr/bin/env -i PATH=/test-bin:/sbin:/usr/sbin:/bin:/usr/bin \
+		/usr/bin/ucode /usr/share/ucode/switch-manager/boot.uc
+}
+
+write_marker() {
+	sudo tee "$R/etc/switch-manager/pending.json" >/dev/null <<EOF
+{ "token": "$1", "created": 0, "expires": 1, "backup": "$2", "applied": "/etc/switch-manager/pending.network", "action": "port.state", "name": "lan1" }
+EOF
+}
+
+echo
+echo "== boot guard restores an unconfirmed change"
+BOOT_APPLIED=$(printf '%s\toption mtu 1400\n' "$NETWORK_BASE")
+printf '%s' "$NETWORK_BASE" | sudo tee "$R/etc/switch-manager/network.backup" >/dev/null
+printf '%s' "$BOOT_APPLIED" | sudo tee "$R/etc/switch-manager/pending.network" >/dev/null
+printf '%s' "$BOOT_APPLIED" | sudo tee "$R/etc/config/network" >/dev/null
+write_marker cccccccccccccccccccccccccccccccc /etc/switch-manager/network.backup
+
+boot_guard
+
+sudo cmp -s "$R/etc/config/network" "$R/etc/switch-manager/network.backup" ||
+	fail "boot guard did not restore the unconfirmed configuration"
+sudo test -e "$R/etc/switch-manager/pending.json" &&
+	fail "boot guard left the pending marker behind"
+sudo test -e "$R/etc/switch-manager/pending.network" &&
+	fail "boot guard left the applied copy behind"
+[ "$(sudo stat -c %a "$R/etc/config/network")" = 600 ] ||
+	fail "restored network file is not mode 0600"
+
+echo "   unconfirmed change restored, marker and copy removed"
+
+echo
+echo "== boot guard keeps a file edited after the apply"
+BOOT_EDITED=$(printf '%s\toption mtu 1300\n' "$NETWORK_BASE")
+printf '%s' "$BOOT_EDITED" > "$WORK/edited.network"
+printf '%s' "$BOOT_APPLIED" | sudo tee "$R/etc/switch-manager/pending.network" >/dev/null
+printf '%s' "$BOOT_EDITED" | sudo tee "$R/etc/config/network" >/dev/null
+write_marker dddddddddddddddddddddddddddddddd /etc/switch-manager/network.backup
+
+boot_guard
+
+sudo cmp -s "$R/etc/config/network" "$WORK/edited.network" ||
+	fail "boot guard overwrote a configuration edited after the apply"
+sudo test -e "$R/etc/switch-manager/pending.json" &&
+	fail "boot guard left the pending marker behind after a mismatch"
+sudo test -e "$R/etc/switch-manager/pending.network" &&
+	fail "boot guard left the applied copy behind after a mismatch"
+
+echo "   edited file preserved, marker and copy removed"
+
+echo
+echo "== boot guard ignores a backup path outside its directory"
+BOOT_FOREIGN=$(printf '%s\toption mtu 1200\n' "$NETWORK_BASE")
+printf '%s' "$BOOT_FOREIGN" > "$WORK/foreign.network"
+printf '%s' "$BOOT_FOREIGN" | sudo tee "$R/etc/config/network" >/dev/null
+printf '%s' "$BOOT_FOREIGN" | sudo tee "$R/etc/switch-manager/pending.network" >/dev/null
+printf '%s' "$NETWORK_BASE" | sudo tee "$R/tmp/evil.network" >/dev/null
+write_marker eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee /tmp/evil.network
+
+boot_guard
+
+sudo cmp -s "$R/etc/config/network" "$WORK/foreign.network" ||
+	fail "boot guard restored from a backup outside /etc/switch-manager"
+sudo test -e "$R/etc/switch-manager/pending.json" &&
+	fail "boot guard kept a marker with an invalid backup path"
+
+echo "   foreign backup ignored, marker removed"
+
+echo
+echo "== boot guard leaves the file alone without a marker"
+BOOT_PLAIN=$(printf '%s\toption mtu 1200\n' "$NETWORK_BASE")
+printf '%s' "$BOOT_PLAIN" > "$WORK/plain.network"
+printf '%s' "$BOOT_PLAIN" | sudo tee "$R/etc/config/network" >/dev/null
+sudo rm -f "$R/etc/switch-manager/pending.json" "$R/etc/switch-manager/pending.network"
+
+boot_guard
+
+sudo cmp -s "$R/etc/config/network" "$WORK/plain.network" ||
+	fail "boot guard touched the network file without a marker"
+sudo test -e "$R/etc/switch-manager/pending.json" &&
+	fail "boot guard created a marker on a clean boot"
+
+echo "   no marker, no change"
+
+echo
+echo "== init script runs the guard at boot"
+sudo chroot "$R" /etc/init.d/switch-manager enable
+[ -L "$R/etc/rc.d/S19switch-manager" ] ||
+	fail "init script did not register as S19, before network (S20)"
+
+printf '%s' "$BOOT_APPLIED" | sudo tee "$R/etc/config/network" >/dev/null
+printf '%s' "$BOOT_APPLIED" | sudo tee "$R/etc/switch-manager/pending.network" >/dev/null
+write_marker ffffffffffffffffffffffffffffffff /etc/switch-manager/network.backup
+
+sudo chroot "$R" /etc/init.d/switch-manager boot
+
+sudo cmp -s "$R/etc/config/network" "$R/etc/switch-manager/network.backup" ||
+	fail "init script boot hook did not run the rollback guard"
+sudo test -e "$R/etc/switch-manager/pending.json" &&
+	fail "init script boot hook left the marker behind"
+
+echo "   enabled as S19 and the boot hook restored the change"
 
 echo
 echo "all reliability assertions passed"

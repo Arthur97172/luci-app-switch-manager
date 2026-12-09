@@ -11,6 +11,10 @@ import * as util from 'switch-manager.util';
 
 const STATE_FILE = '/tmp/switch-manager/state.json';
 const NETWORK_FILE = '/etc/config/network';
+// Persistent boot-guard files written by config.uc. They are removed only
+// after the matching rollback, so a reboot cannot restore a newer change.
+const PENDING_FILE = '/etc/switch-manager/pending.json';
+const PENDING_COPY = '/etc/switch-manager/pending.network';
 
 function read_state() {
 	try {
@@ -123,6 +127,12 @@ if (fs.writefile(NETWORK_FILE, text) == null) {
 }
 
 fs.chmod(NETWORK_FILE, 384);
+
+// Marker first, then the copy: an interrupted cleanup leaves no marker that
+// points at a missing file.
+fs.unlink(PENDING_FILE);
+fs.unlink(PENDING_COPY);
+
 reload();
 
 state.rolled_back = true;

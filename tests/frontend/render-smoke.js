@@ -52,6 +52,8 @@ const documentStub = {
 	head: { appendChild() {} },
 	body: { contains: () => true },
 	hidden: false,
+	addEventListener() {},
+	removeEventListener() {},
 	querySelector: () => null,
 	createElementNS: (ns, tag) => nodeNS(tag),
 	createElement: (tag) => E(tag, {}, [])

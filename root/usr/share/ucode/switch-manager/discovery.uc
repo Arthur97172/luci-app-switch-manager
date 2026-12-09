@@ -9,6 +9,21 @@
 import * as util from 'switch-manager.util';
 import * as links from 'switch-manager.links';
 
+// A single RPC call asks for devices more than once: getStatus builds the
+// device list, ports.list groups ports by device, and capabilities.switching
+// re-reads descriptors. Each scan walks every netdev and its sysfs attributes,
+// so a short in-process cache collapses those repeats. rpcd starts a fresh
+// script process per call, so this cannot serve stale data across requests.
+const DEVICE_CACHE_MS = 500;
+
+let device_cache = null;
+let device_cache_at = 0;
+
+export function invalidate() {
+	device_cache = null;
+	device_cache_at = 0;
+};
+
 export function kind(entry) {
 	let name = entry.ifname;
 	let info_kind = entry.linkinfo?.info_kind;
@@ -89,6 +104,11 @@ function switch_model(ifname) {
 };
 
 export function devices() {
+	let now = util.clock_ms();
+
+	if (device_cache != null && now >= device_cache_at && now - device_cache_at < DEVICE_CACHE_MS)
+		return device_cache;
+
 	let groups = {};
 	let order = [];
 
@@ -149,6 +169,9 @@ export function devices() {
 
 		push(out, dev);
 	}
+
+	device_cache = out;
+	device_cache_at = now;
 
 	return out;
 };

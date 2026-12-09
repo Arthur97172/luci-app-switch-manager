@@ -55,34 +55,24 @@ function eee_info(name) {
 // label is matched rather than a prefix.
 function module_field(out, label) {
 	for (let line in split(out, '\n')) {
-		let m = match(line, /^[ \t]*([^:]+?)[ \t]*:[ \t]*(.*?)[ \t]*$/);
+		// ucode's regex engine treats the label capture greedily, so padding
+		// around the colon stays in the group; trim both sides before
+		// comparing and returning.
+		let m = match(line, /^[ \t]*([^:]+)[ \t]*:[ \t]*(.*)$/);
 
-		if (m != null && m[1] == label && m[2] != '')
-			return m[2];
+		if (m != null && trim(m[1]) == label && trim(m[2]) != '')
+			return trim(m[2]);
 	}
 
 	return null;
 }
 
-// Read-only SFP/transceiver diagnostics. Only ethtool's module information is
-// used; the interface name is validated and never interpolated from request
-// input beyond the fixed command. Absence of a module is reported, not shown
-// as an error.
-function transceiver_info(name) {
-	if (!util.ifname_valid(name))
-		return { present: false, reason: 'invalid interface name' };
-
-	if (!has_ethtool())
-		return { present: false, reason: 'ethtool unavailable' };
-
-	let p = fs.popen(sprintf('ethtool --module-info %s 2>/dev/null', name), 'r');
-
-	if (p == null)
-		return { present: false, reason: 'ethtool failed' };
-
-	let out = p.read('all') ?? '';
-
-	p.close();
+// Parse the text form of `ethtool --module-info`. Kept separate from the
+// command so the field mapping can be tested against captured output without
+// hardware. Returns { present: false, reason } when no module is reported.
+export function parse_module_info(out) {
+	if (type(out) != 'string' || out == '')
+		return { present: false, reason: 'no module information' };
 
 	if (match(out, /Cannot get module info|not supported|No module|EOPNOTSUPP/i) != null)
 		return { present: false, reason: 'module information unavailable' };
@@ -111,6 +101,29 @@ function transceiver_info(name) {
 		txPower: module_field(out, 'TX power'),
 		rxPower: module_field(out, 'RX power')
 	};
+};
+
+// Read-only SFP/transceiver diagnostics. Only ethtool's module information is
+// used; the interface name is validated and never interpolated from request
+// input beyond the fixed command. Absence of a module is reported, not shown
+// as an error.
+function transceiver_info(name) {
+	if (!util.ifname_valid(name))
+		return { present: false, reason: 'invalid interface name' };
+
+	if (!has_ethtool())
+		return { present: false, reason: 'ethtool unavailable' };
+
+	let p = fs.popen(sprintf('ethtool --module-info %s 2>/dev/null', name), 'r');
+
+	if (p == null)
+		return { present: false, reason: 'ethtool failed' };
+
+	let out = p.read('all') ?? '';
+
+	p.close();
+
+	return parse_module_info(out);
 }
 
 function connect() {
