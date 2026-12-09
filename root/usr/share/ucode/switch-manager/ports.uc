@@ -111,8 +111,10 @@ function speed_from(value) {
 
 // Dynamic link state taken from sysfs only. This is the part of a port that
 // changes while the page is open, so the live RPC avoids the heavier ubus and
-// bridge lookups used by the full summary.
-function link_state(name) {
+// bridge lookups used by the full summary. Some drivers (for example airoha_eth)
+// do not expose the negotiated speed in sysfs; for an up interface the caller
+// can ask for the netifd value instead of showing no speed at all.
+function link_state(name, resolve_speed) {
 	let operstate = lc(util.sysfs(name, 'operstate') ?? '');
 	let carrier = util.sysfs(name, 'carrier');
 	let speed = util.sysfs_int(name, 'speed');
@@ -129,6 +131,13 @@ function link_state(name) {
 		duplex = null;
 
 	let link = carrier == '1' || operstate == 'up';
+
+	if (speed == null && link && resolve_speed) {
+		let status = device_status(name);
+
+		if (status != null)
+			speed = speed_from(status.speed);
+	}
 
 	return {
 		link: link,
@@ -203,7 +212,7 @@ function is_other_ethernet(entry, skip) {
 
 function ethernet_summary(entry) {
 	let name = entry.ifname;
-	let state = link_state(name);
+	let state = link_state(name, true);
 
 	return {
 		id: `ethernet:${name}`,
@@ -241,11 +250,7 @@ function port_summary(entry, meta) {
 
 	let name = entry.ifname;
 	let status = device_status(name) ?? {};
-	let state = link_state(name);
-	let speed = state.speed;
-
-	if (speed == null)
-		speed = speed_from(status.speed);
+	let state = link_state(name, true);
 
 	return {
 		id: meta.id ?? `dsa:port:${name}`,
@@ -259,7 +264,7 @@ function port_summary(entry, meta) {
 		adminUp: util.has(entry.flags ?? [], 'UP'),
 		management: bridges.carries_management(name),
 		operstate: state.operstate,
-		speed: speed,
+		speed: state.speed,
 		duplex: state.duplex,
 		autoneg: status.autoneg ?? null,
 		mtu: entry.mtu ?? util.sysfs_int(name, 'mtu'),
@@ -326,7 +331,7 @@ export function ethernet_live() {
 		if (!is_other_ethernet(entry, skip))
 			continue;
 
-		let state = link_state(entry.ifname);
+		let state = link_state(entry.ifname, true);
 
 		push(out, {
 			name: entry.ifname,
@@ -363,7 +368,7 @@ export function summary_for(name, meta) {
 };
 
 function live_summary(entry) {
-	let state = link_state(entry.ifname);
+	let state = link_state(entry.ifname, true);
 
 	return {
 		name: entry.ifname,
@@ -375,8 +380,9 @@ function live_summary(entry) {
 	};
 }
 
-// Minimal link state for every DSA port. Only sysfs and the cached `ip link`
-// dump are read, so this can be polled every couple of seconds.
+// Minimal link state for every DSA port. Sysfs and the cached `ip link` dump
+// are enough on normal drivers; an up port whose driver does not publish
+// `speed` in sysfs additionally asks netifd once per poll.
 export function live() {
 	let out = [];
 
