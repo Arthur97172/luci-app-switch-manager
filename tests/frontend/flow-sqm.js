@@ -236,6 +236,46 @@ async function run() {
 	if (!String(errorNode.textContent).includes('already used')) fail('error message not localized');
 	if (errored.disabled) fail('buttons stayed disabled after error');
 
+	// The STP protocol travels with the payload: validate and apply must
+	// receive it in the position rpc.declare maps to the stp_proto argument.
+	{
+		const seen = [];
+		const capturing = {
+			validateConfig: (...args) => {
+				seen.push(args);
+				return Promise.resolve({ status: 'ok', api: 1,
+					data: { ok: true, changes: [ { section: 'network', option: 'stp_proto',
+						from: null, to: 'rstp' } ], sqm: null } });
+			},
+			applyConfig: (...args) => {
+				seen.push(args);
+				return Promise.resolve({ status: 'ok', api: 1, data: { ok: true } });
+			}
+		};
+		const flow3 = new Function('baseclass', 'api', '_', 'window', source)(
+			{ extend: (o) => Object.assign({}, o) }, capturing, translate, global.window);
+		({ body, errorNode } = fixture());
+		const stpButton = button('Apply changes', 'btn cbi-button cbi-button-action');
+
+		await flow3.apply({
+			action: 'bridge.update', name: 'br-lan', ports: [ 'lan1' ],
+			stp: true, stp_proto: 'rstp'
+		}, () => { calls.closed++; }, errorNode, [ stpButton, cancel ]);
+		await flow3.apply({
+			action: 'bridge.update', name: 'br-lan', ports: [ 'lan1' ],
+			stp: true, stp_proto: 'rstp'
+		}, () => { calls.closed++; }, errorNode, [ stpButton, cancel ]);
+
+		// validate runs on both clicks: preview, then apply.
+		if (seen.length !== 3) fail('STP payload did not reach validate and apply');
+		else {
+			if (seen[0][4] !== true) fail('validate did not receive stp');
+			if (seen[0][5] !== 'rstp') fail('validate did not receive stp_proto: ' + seen[0][5]);
+			if (seen[2][4] !== true) fail('apply did not receive stp');
+			if (seen[2][5] !== 'rstp') fail('apply did not receive stp_proto: ' + seen[2][5]);
+		}
+	}
+
 	if (failed) {
 		console.error('flow sqm: %d failure(s)', failed);
 		process.exit(1);

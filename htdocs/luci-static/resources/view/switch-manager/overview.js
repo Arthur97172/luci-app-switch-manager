@@ -29,6 +29,13 @@ function badge(text, tone) {
 	return E('span', { 'class': 'sm-badge' + (tone ? ' sm-badge-' + tone : '') }, text);
 }
 
+function stpProtocolLabel(stp) {
+	if (!stp || !stp.enabled)
+		return _('Disabled');
+
+	return stp.protocol === 'rstp' ? _('RSTP (802.1w)') : _('STP (802.1D)');
+}
+
 function dot(up) {
 	return E('span', {
 		'class': 'sm-dot ' + (up ? 'sm-dot-up' : 'sm-dot-down'),
@@ -73,7 +80,7 @@ function bridgeCard(bridge) {
 		E('div', { 'class': 'sm-badges' }, [
 			badge(_('VLAN filtering') + ': ' + (bridge.vlanFiltering ? _('Enabled') : _('Disabled')),
 				bridge.vlanFiltering ? 'ok' : 'muted'),
-			badge(_('STP') + ': ' + (bridge.stp && bridge.stp.enabled ? _('Enabled') : _('Disabled')),
+			badge(_('Spanning tree') + ': ' + stpProtocolLabel(bridge.stp),
 				bridge.stp && bridge.stp.enabled ? 'ok' : 'muted')
 		])
 	];

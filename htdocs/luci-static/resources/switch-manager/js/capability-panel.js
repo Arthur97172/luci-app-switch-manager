@@ -58,6 +58,7 @@ function bridgeFeatures() {
 	return [
 		[ 'vlanFiltering', _('VLAN filtering') ],
 		[ 'stp', _('STP') ],
+		[ 'rstp', _('RSTP') ],
 		[ 'igmpSnooping', _('IGMP snooping') ],
 		[ 'portIsolation', _('Port isolation') ]
 	];

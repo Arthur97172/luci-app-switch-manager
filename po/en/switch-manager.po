@@ -4,10 +4,10 @@
 #
 msgid ""
 msgstr ""
-"Project-Id-Version: luci-app-switch-manager 1.6.0\n"
+"Project-Id-Version: luci-app-switch-manager 1.7.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-06 00:00+0000\n"
-"PO-Revision-Date: 2026-12-06 00:00+0000\n"
+"POT-Creation-Date: 2026-12-09 00:00+0000\n"
+"PO-Revision-Date: 2026-12-09 00:00+0000\n"
 "Last-Translator: Switch Manager contributors\n"
 "Language-Team: English\n"
 "Language: en\n"
@@ -851,3 +851,27 @@ msgstr "TX power"
 
 msgid "RX power"
 msgstr "RX power"
+
+msgid "Spanning tree"
+msgstr "Spanning tree"
+
+msgid "Off"
+msgstr "Off"
+
+msgid "STP (802.1D)"
+msgstr "STP (802.1D)"
+
+msgid "RSTP (802.1w)"
+msgstr "RSTP (802.1w)"
+
+msgid "RSTP runs in the ustp daemon and does not use the bridge priority."
+msgstr "RSTP runs in the ustp daemon and does not use the bridge priority."
+
+msgid "RSTP is unavailable because the ustp package is not installed."
+msgstr "RSTP is unavailable because the ustp package is not installed."
+
+msgid "The selected spanning tree protocol is not valid."
+msgstr "The selected spanning tree protocol is not valid."
+
+msgid "RSTP requires the ustp package, which is not installed."
+msgstr "RSTP requires the ustp package, which is not installed."

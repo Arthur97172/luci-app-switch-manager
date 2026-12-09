@@ -32,6 +32,7 @@ jobs:
           node tests/frontend/render-smoke.js
           node tests/frontend/flow-sqm.js
           node tests/frontend/live-poll.js
+          node tests/frontend/bridge-stp.js
 
   build:
     needs: tests

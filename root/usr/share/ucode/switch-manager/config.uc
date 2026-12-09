@@ -20,6 +20,7 @@ import * as bridges from 'switch-manager.bridges';
 import * as providers from 'switch-manager.providers';
 import * as ports from 'switch-manager.ports';
 import * as sqm from 'switch-manager.sqm';
+import * as ustp from 'switch-manager.ustp';
 
 const NETWORK_FILE = '/etc/config/network';
 const STATE_DIR = '/tmp/switch-manager';
@@ -355,6 +356,23 @@ function plan_advanced(request, current) {
 	return { values: values };
 }
 
+function stp_proto_value(value) {
+	return value == 'stp' || value == 'rstp' ? value : null;
+}
+
+// The protocol to write when the user enables STP from the app. An explicit
+// selection wins, then an existing explicit stp_proto, then an explicit 'stp'
+// when ustp is installed so a plain STP toggle keeps its 802.1D meaning
+// instead of silently becoming RSTP (ustp defaults to RSTP). Without ustp no
+// protocol is written: the option would have no effect.
+function desired_stp_proto(enabled, section, requested) {
+	if (enabled !== true)
+		return null;
+
+	return stp_proto_value(requested) ?? stp_proto_value(section?.stp_proto) ??
+		(ustp.available() ? 'stp' : null);
+}
+
 function plan_bridge(request) {
 	let action = request?.action;
 	let name = request?.name;
@@ -379,6 +397,21 @@ function plan_bridge(request) {
 		return { error: [ 'bridge.management_protected',
 			'The management bridge cannot be changed here', { bridge: name } ] };
 
+	// "stp_proto" is the netifd option passed to the ustp daemon. Empty means
+	// "not specified". An unknown value is rejected instead of silently
+	// falling back, and RSTP is refused when the kernel has no helper to run
+	// it, so the UI cannot claim a protocol the bridge would not use.
+	let requested_proto = request?.stp_proto;
+
+	if (requested_proto != null && requested_proto != '' &&
+	    requested_proto != 'stp' && requested_proto != 'rstp')
+		return { error: [ 'bridge.invalid_protocol', 'Unknown STP protocol',
+			{ protocol: type(requested_proto) == 'string' ? requested_proto : null } ] };
+
+	if (requested_proto == 'rstp' && !ustp.available())
+		return { error: [ 'bridge.rstp_unavailable', 'RSTP requires the ustp package',
+			{ protocol: 'rstp' } ] };
+
 	if (action == 'bridge.delete') {
 		let users = interfaces_using(name);
 
@@ -390,7 +423,7 @@ function plan_bridge(request) {
 
 		return { plan: { action: action, name: name, ports: [], members: members,
 			remove_isolate: members, vlan_filtering: false,
-			stp: false, igmp_snooping: false, advanced: null } };
+			stp: false, stp_proto: null, igmp_snooping: false, advanced: null } };
 	}
 
 	let ports = request?.ports;
@@ -455,6 +488,7 @@ function plan_bridge(request) {
 			remove_isolate: removed,
 			vlan_filtering: request?.vlan_filtering === true,
 			stp: request?.stp === true,
+			stp_proto: desired_stp_proto(request?.stp === true, bridge, requested_proto),
 			igmp_snooping: request?.igmp_snooping === true,
 			advanced: advanced.values
 		}
@@ -1008,10 +1042,19 @@ function apply_plan(plan) {
 	else
 		cursor.delete('network', sid, 'vlan_filtering');
 
-	if (plan.stp)
+	if (plan.stp) {
 		cursor.set('network', sid, 'stp', '1');
-	else
+
+		// Never write stp_kernel: netifd parses it into the same field as
+		// stp in the supported releases, so writing it would change STP
+		// semantics behind the user's back.
+		if (plan.stp_proto != null)
+			cursor.set('network', sid, 'stp_proto', plan.stp_proto);
+	}
+	else {
 		cursor.delete('network', sid, 'stp');
+		cursor.delete('network', sid, 'stp_proto');
+	}
 
 	if (plan.igmp_snooping)
 		cursor.set('network', sid, 'igmp_snooping', '1');
@@ -1304,6 +1347,17 @@ function changes_bridge(plan) {
 
 	push_option(out, label, section, 'vlan_filtering', flag_value(plan.vlan_filtering));
 	push_option(out, label, section, 'stp', flag_value(plan.stp));
+
+	if (plan.stp) {
+		if (plan.stp_proto != null)
+			push_option(out, label, section, 'stp_proto', plan.stp_proto);
+	}
+	else {
+		// Both options belong to the STP toggle: leaving stp_proto behind
+		// would apply a stale protocol the next time STP is enabled.
+		push_option(out, label, section, 'stp_proto', null);
+	}
+
 	push_option(out, label, section, 'igmp_snooping', flag_value(plan.igmp_snooping));
 
 	// The effective value can come from the running bridge when the UCI option
