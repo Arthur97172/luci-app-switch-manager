@@ -33,6 +33,9 @@ jobs:
           node tests/frontend/flow-sqm.js
           node tests/frontend/live-poll.js
           node tests/frontend/bridge-stp.js
+          node tests/frontend/capability-panel.js
+          node tests/frontend/luci-update.js
+          bash tests/backend/update/run.sh
 
   build:
     needs: tests
