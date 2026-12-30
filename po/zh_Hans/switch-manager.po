@@ -972,6 +972,14 @@ msgid "Package installation failed"
 msgstr "软件包安装失败"
 
 msgctxt "switch-manager"
+msgid "Update process ended unexpectedly"
+msgstr "更新进程意外结束"
+
+msgctxt "switch-manager"
+msgid "Update timed out"
+msgstr "更新超时"
+
+msgctxt "switch-manager"
 msgid "Update command failed"
 msgstr "更新命令执行失败"
 

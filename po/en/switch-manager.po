@@ -973,6 +973,14 @@ msgid "Package installation failed"
 msgstr "Package installation failed"
 
 msgctxt "switch-manager"
+msgid "Update process ended unexpectedly"
+msgstr "Update process ended unexpectedly"
+
+msgctxt "switch-manager"
+msgid "Update timed out"
+msgstr "Update timed out"
+
+msgctxt "switch-manager"
 msgid "Update command failed"
 msgstr "Update command failed"
 
