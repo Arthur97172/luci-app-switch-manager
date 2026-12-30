@@ -14,6 +14,7 @@ var PROJECT_URL = 'https://github.com/Arthur97172/luci-app-switch-manager';
 var VERSION_RE = /^[0-9]+\.[0-9]+\.[0-9]+(-r[0-9]+)?$/;
 
 var state = {
+	installed: null,
 	checked: false,
 	latest: null,
 	busy: false,
@@ -25,6 +26,9 @@ function validVersion(value) {
 }
 
 function currentVersion() {
+	if (validVersion(state.installed))
+		return state.installed;
+
 	return validVersion(VERSION) ? VERSION : '';
 }
 
@@ -92,6 +96,7 @@ function parseResponse(stdout, code) {
 			error: null,
 			data: {
 				pm: info.PM || null,
+				installed: validVersion(info.INSTALLED) ? info.INSTALLED : null,
 				latest: info.LATEST || null,
 				i18nInstalled: info.I18N === '1'
 			}
@@ -126,6 +131,18 @@ function run(action, extraArgs) {
 		return parseResponse(res && res.stdout, res && res.code);
 	}).catch(function() {
 		return failure('exec_failed');
+	});
+}
+
+function installedVersion() {
+	return run('installed', []).then(function(res) {
+		if (!res || !res.ok || !res.data || !validVersion(res.data.installed))
+			return null;
+
+		state.installed = res.data.installed;
+		return state.installed;
+	}).catch(function() {
+		return null;
 	});
 }
 
@@ -214,6 +231,25 @@ function build() {
 		setStatus(_('Error: %s', 'switch-manager').format(errorText(err, detail)));
 	}
 
+	function applyInstalled(version) {
+		if (!validVersion(version))
+			return false;
+
+		state.installed = version;
+
+		if (installedNode.textContent !== version)
+			installedNode.textContent = version;
+
+		if (state.checked && state.latest && !state.busy) {
+			if (compareVersion(state.latest, version) > 0)
+				setStatus(_('Update available', 'switch-manager'));
+			else
+				setStatus(_('Already up to date', 'switch-manager'));
+		}
+
+		return true;
+	}
+
 	checkButton.addEventListener('click', function() {
 		if (state.busy)
 			return;
@@ -239,9 +275,11 @@ function build() {
 
 			state.checked = true;
 			state.latest = res.data && res.data.latest ? res.data.latest : null;
+			if (res.data)
+				applyInstalled(res.data.installed);
 			latestNode.textContent = state.latest || '';
 
-			if (state.latest && compareVersion(state.latest, installed) > 0)
+			if (state.latest && compareVersion(state.latest, currentVersion()) > 0)
 				setStatus(_('Update available', 'switch-manager'));
 			else
 				setStatus(_('Already up to date', 'switch-manager'));
@@ -262,7 +300,7 @@ function build() {
 			return;
 
 		var hasNewer = state.checked && state.latest &&
-			compareVersion(state.latest, installed) > 0;
+			compareVersion(state.latest, currentVersion()) > 0;
 
 		state.busy = true;
 		setStatus(_('Updating…', 'switch-manager'));
@@ -326,15 +364,20 @@ function build() {
 				return;
 			}
 
-			setStatus(_('Update installed — reloading…', 'switch-manager'));
-			window.setTimeout(function() {
-				try {
-					window.location.reload();
-				}
-				catch (e) {
-					// Reload is best-effort; the package is already installed.
-				}
-			}, 1200);
+			installedVersion().then(function(version) {
+				if (version)
+					applyInstalled(version);
+
+				setStatus(_('Update installed — reloading…', 'switch-manager'));
+				window.setTimeout(function() {
+					try {
+						window.location.reload();
+					}
+					catch (e) {
+						// Reload is best-effort; the package is already installed.
+					}
+				}, 1200);
+			});
 		}).catch(function() {
 			state.busy = false;
 			errorStatus('exec_failed');
@@ -350,6 +393,11 @@ function build() {
 	});
 
 	syncButtons();
+
+	installedVersion().then(function(version) {
+		if (version)
+			applyInstalled(version);
+	});
 
 	return [
 		E('h3', { 'class': 'sm-section-title' }, _('LuCI Update', 'switch-manager')),
@@ -370,6 +418,7 @@ function build() {
 
 return baseclass.extend({
 	build: build,
+	installedVersion: installedVersion,
 	check: check,
 	install: install,
 	reinstall: reinstall,

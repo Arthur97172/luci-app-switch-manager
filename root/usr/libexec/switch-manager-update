@@ -5,6 +5,7 @@
 # LuCI Switch Manager self-update helper.
 #
 # Usage:
+#   switch-manager-update installed
 #   switch-manager-update check
 #   switch-manager-update install <current-version>
 #   switch-manager-update reinstall <current-version> [allow-downgrade]
@@ -12,6 +13,7 @@
 # Output is a small line protocol consumed by update.js:
 #   OK
 #   PM=apk|opkg
+#   INSTALLED=<version>
 #   LATEST=<tag>
 #   I18N=0|1
 #
@@ -33,6 +35,7 @@ TAG=""
 URLS=""
 DIGESTS=""
 PM=""
+INSTALLED=""
 I18N_INSTALLED=0
 MAIN_NAME=""
 MAIN_URL=""
@@ -127,6 +130,18 @@ detect_pm() {
 	else
 		fail unsupported_pm
 	fi
+}
+
+detect_installed() {
+	INSTALLED=""
+	if [ "$PM" = "apk" ]; then
+		_line=$(apk info luci-app-switch-manager 2>/dev/null | sed -n '1p')
+		_line=${_line#luci-app-switch-manager-}
+		INSTALLED=${_line%% *}
+	elif [ "$PM" = "opkg" ]; then
+		INSTALLED=$(opkg list-installed 2>/dev/null | awk '$1 == "luci-app-switch-manager" { print $3; exit }')
+	fi
+	validate_version "$INSTALLED" || INSTALLED=""
 }
 
 fetch_release() {
@@ -242,7 +257,7 @@ clear_luci_cache() {
 }
 
 case "$ACTION" in
-	check|install|reinstall) ;;
+	installed|check|install|reinstall) ;;
 	*) fail invalid_action ;;
 esac
 
@@ -254,11 +269,19 @@ if [ "$ACTION" = "reinstall" ]; then
 	[ "${3:-0}" = "1" ] && ALLOW_DOWNGRADE=1
 fi
 
-if [ "$ACTION" != "check" ]; then
+if [ "$ACTION" = "install" ] || [ "$ACTION" = "reinstall" ]; then
 	acquire_lock
 fi
 
 detect_pm
+
+if [ "$ACTION" = "installed" ]; then
+	detect_installed
+	printf 'OK\nPM=%s\nINSTALLED=%s\n' "$PM" "$INSTALLED"
+	exit 0
+fi
+
+detect_installed
 fetch_release
 
 if [ "$ACTION" = "install" ]; then
@@ -275,7 +298,7 @@ fi
 prepare_assets
 
 if [ "$ACTION" = "check" ]; then
-	printf 'OK\nPM=%s\nLATEST=%s\nI18N=%s\n' "$PM" "$TAG" "$I18N_INSTALLED"
+	printf 'OK\nPM=%s\nLATEST=%s\nI18N=%s\nINSTALLED=%s\n' "$PM" "$TAG" "$I18N_INSTALLED" "$INSTALLED"
 	exit 0
 fi
 
@@ -295,4 +318,5 @@ fi
 
 install_packages "$_main_file" "$_i18n_file"
 clear_luci_cache
-printf 'OK\nPM=%s\nLATEST=%s\nI18N=%s\n' "$PM" "$TAG" "$I18N_INSTALLED"
+detect_installed
+printf 'OK\nPM=%s\nLATEST=%s\nI18N=%s\nINSTALLED=%s\n' "$PM" "$TAG" "$I18N_INSTALLED" "$INSTALLED"
