@@ -381,6 +381,15 @@ const methods = {
 		}
 	},
 
+	deleteBackup: {
+		args: { name: '' },
+		call: function(request) {
+			return call(function() {
+				return config_result(config.delete_backup(request.args?.name));
+			});
+		}
+	},
+
 	applyConfig: {
 		args: { action: '', name: '', ports: [], vlan_filtering: false, stp: false, stp_proto: '',
 			igmp_snooping: false, device: '', members: '', timeout: 120, enabled: false,

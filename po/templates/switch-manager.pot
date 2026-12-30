@@ -981,3 +981,27 @@ msgstr ""
 
 msgid "The latest release is older than the installed version. Continuing will downgrade and reinstall the package."
 msgstr ""
+
+msgctxt "switch-manager"
+msgid "Delete"
+msgstr ""
+
+msgctxt "switch-manager"
+msgid "Delete this backup?"
+msgstr ""
+
+msgctxt "switch-manager"
+msgid "Deleting this backup permanently removes the saved configuration. This cannot be undone."
+msgstr ""
+
+msgctxt "switch-manager"
+msgid "Backup deleted."
+msgstr ""
+
+msgctxt "switch-manager"
+msgid "The rollback snapshot is in use by a pending configuration change."
+msgstr ""
+
+msgctxt "switch-manager"
+msgid "The backup could not be deleted."
+msgstr ""

@@ -35,6 +35,7 @@ jobs:
           node tests/frontend/bridge-stp.js
           node tests/frontend/capability-panel.js
           node tests/frontend/luci-update.js
+          node tests/frontend/backup-delete.js
           bash tests/backend/update/run.sh
 
   build:
