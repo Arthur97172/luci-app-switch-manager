@@ -118,7 +118,6 @@ luci-app-switch-manager/
 │   ├── templates/switch-manager.pot
 │   ├── en/switch-manager.po
 │   └── zh_Hans/switch-manager.po
-├── tests/i18n/check.py
 ├── .github/workflows/build.yml
 ├── README.md / README.en.md
 └── LICENSE
@@ -137,7 +136,7 @@ luci-app-switch-manager/
 
 ## 构建
 
-GitHub Actions 在每次推送到 `main` 时先检查 JavaScript 语法与翻译一致性，再使用 OpenWrt 24.10.8 SDK 编译 `.ipk`、使用 25.12.6 SDK 编译 `.apk`，同时生成 `luci-i18n-switch-manager-zh-cn`，并以包版本创建 Release。详见 `.github/workflows/build.yml`。
+GitHub Actions 在每次推送到 `main` 时先检查 `htdocs` 下 JavaScript 语法，再使用 OpenWrt 24.10.8 SDK 编译 `.ipk`、使用 25.12.6 SDK 编译 `.apk`，同时生成 `luci-i18n-switch-manager-zh-cn`，并以包版本创建 Release。详见 `.github/workflows/build.yml`。
 
 ## 许可证
 

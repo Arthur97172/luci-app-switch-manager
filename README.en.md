@@ -118,7 +118,6 @@ luci-app-switch-manager/
 │   ├── templates/switch-manager.pot
 │   ├── en/switch-manager.po
 │   └── zh_Hans/switch-manager.po
-├── tests/i18n/check.py
 ├── .github/workflows/build.yml
 ├── README.md / README.en.md
 └── LICENSE
@@ -137,7 +136,7 @@ luci-app-switch-manager/
 
 ## Building
 
-GitHub Actions checks JavaScript syntax and translation consistency on every push, builds the plugin on every push to `main` with the OpenWrt 24.10.8 SDK (`.ipk`) and the 25.12.6 SDK (`.apk`), also produces `luci-i18n-switch-manager-zh-cn`, and creates a release tagged with the package version. See `.github/workflows/build.yml`.
+GitHub Actions checks JavaScript syntax under `htdocs` on every push, builds the plugin on every push to `main` with the OpenWrt 24.10.8 SDK (`.ipk`) and the 25.12.6 SDK (`.apk`), also produces `luci-i18n-switch-manager-zh-cn`, and creates a release tagged with the package version. See `.github/workflows/build.yml`.
 
 ## License
 
